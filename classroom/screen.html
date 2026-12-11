@@ -99,8 +99,8 @@ svg text{font-family:inherit}
       <p id="rule"></p>
     </div>
     <section class="panel">
-      <h3>한 사람씩 본 5번의 선택 <small>한 줄 = 한 사람 · 칸 = 고른 순서 · 같은 주제를 이어 고르면 칸이 붙어 막대가 길어짐</small></h3>
-      <div id="rowsLegend" class="rlg"></div>
+      <h3>한 사람씩 본 5번의 선택 <small>한 줄 = 한 사람 · 점 = 1~5번째 선택 · 줄 끝 = 마지막에 머문 주제</small></h3>
+      <div class="rlg"><span><i style="background:#1a7f37;border-radius:50%"></i>마지막에 머문 주제</span><span><i style="background:#c9ced3;border-radius:50%"></i>그 밖의 주제</span><span><i style="background:#1a7f37;width:22px;height:5px;border-radius:3px"></i>같은 주제를 연달아 고름</span></div>
       <div id="flow"><div class="empty" id="flowEmpty">첫 선택이 들어오면 여기에 한 줄씩 생겨요</div></div>
     </section>
     <div class="bottom">
@@ -210,9 +210,7 @@ function drawFlow(P) {
   $('#flowEmpty').style.display = P.some(p => p.picks.length) ? 'none' : '';
   const svg = d3.select(box).selectAll('svg').data([0]).join('svg');
   drawRows(svg, P, { W: box.clientWidth, H: box.clientHeight }); // charts.js
-  // 범례: 지금까지 고른 주제만, 많이 고른 순
-  const c = {}; P.forEach(p => p.picks.forEach(q => c[q.tp] = (c[q.tp] || 0) + 1));
-  $('#rowsLegend').innerHTML = Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => `<span><i style="background:${TOPIC[k][1]}"></i>${TOPIC[k][0]}</span>`).join('');
+
 }
 
 function drawBias(done) {

@@ -112,48 +112,49 @@ export async function svgToPng(svgEl, { W = 1600, H = 900, scale = 2 } = {}) {
 }
 
 /* ---------- 사람별 5번 선택 (발표 화면) ----------
-   한 줄 = 한 사람, 칸 = 고른 순서. 같은 주제를 이어 고르면 칸이 붙어 긴 막대가 됩니다.
-   위에서부터 좁혀짐(끝냄) → 나머지(끝냄) → 고르는 중. 같은 묶음 안에서는 마지막 연속이 긴 순. */
-export function drawRows(svg, P, { W, H, s = 1, animate = true } = {}) {
-  const d3 = window.d3;
-  const runs = p => { const r = []; p.picks.forEach((q, i) => { if (i && p.picks[i - 1].tp === q.tp) r[r.length - 1].n++; else r.push({ tp: q.tp, s: i, n: 1 }); }); return r; };
+   한 줄 = 한 사람, 점 = 1~5번째 선택. 색은 두 가지만:
+   초록 = 그 사람이 마지막(5번째)에 고른 주제, 회색 = 그 밖의 주제.
+   같은 주제를 연달아 고른 칸 사이는 굵은 선으로 잇고, 줄 끝에 마지막 주제 이름을 씁니다.
+   위에서부터 좁혀짐(끝냄) → 나머지(끝냄) → 고르는 중. 위치는 애니메이션 없이 바로 잡아 겹치지 않게. */
+export const ROW_ON = '#1a7f37', ROW_OFF = '#c9ced3';
+export function drawRows(svg, P, { W, H, s = 1 } = {}) {
   const grp = p => p.done ? (isNarrowed(p.picks) ? 0 : 1) : 2;
-  const rows = P.filter(p => p.picks.length).map(p => ({ p, g: grp(p), rs: runs(p) }))
-    .sort((a, b) => a.g - b.g || (b.g < 2 ? b.rs.at(-1).n - a.rs.at(-1).n : b.p.picks.length - a.p.picks.length) || a.p.ts - b.p.ts);
+  const tail = p => { let n = 1; for (let i = p.picks.length - 1; i > 0 && p.picks[i - 1].tp === p.picks[i].tp; i--) n++; return n; };
+  const rows = P.filter(p => p.picks.length).map(p => ({ p, g: grp(p), t: tail(p), last: p.picks.at(-1).tp }))
+    .sort((a, b) => a.g - b.g || (a.g < 2 ? b.t - a.t : b.p.picks.length - a.p.picks.length) || a.p.ts - b.p.ts);
   const GN = ['좁혀짐', '나머지', '고르는 중'], cnt = [0, 0, 0]; rows.forEach(r => cnt[r.g]++);
-  const top = 28 * s, gapG = 16 * s, nG = cnt.filter(Boolean).length;
-  const left = 150 * s, right = 4, cw = (W - left - right) / MAXP;
-  const step = Math.min(24 * s, (H - top - gapG * (nG - 1)) / Math.max(rows.length, 1)), rh = Math.max(3, step * .78);
+  const top = 26 * s, gapG = 18 * s, nG = cnt.filter(Boolean).length;
+  const left = 170 * s, right = 120 * s, cw = (W - left - right) / (MAXP - 1);
+  const step = Math.min(26 * s, (H - top - gapG * (nG - 1)) / Math.max(rows.length, 1));
+  const rad = Math.max(2.5, Math.min(7 * s, step * .32)), fs = Math.max(9, Math.min(14 * s, step * .62));
   let y = top, prev = -1;
-  rows.forEach((r, i) => { if (prev >= 0 && r.g !== prev) y += gapG; r.y = y; r.first = r.g !== prev; prev = r.g; y += step; });
-  const T = animate ? svg.transition().duration(300).ease(d3.easeCubicOut) : null;
-  const tr = sel => T ? sel.transition(T) : sel;
+  rows.forEach(r => { if (prev >= 0 && r.g !== prev) y += gapG; r.y = y + step / 2; r.first = r.g !== prev; prev = r.g; y += step; });
+  const cx = i => left + cw * i;
 
   svg.selectAll('g.heads').data([0]).join('g').attr('class', 'heads').selectAll('text').data(d3.range(MAXP)).join('text')
-    .attr('x', r => left + cw * r + cw / 2).attr('y', 14 * s).attr('text-anchor', 'middle')
+    .attr('x', cx).attr('y', 12 * s).attr('text-anchor', 'middle')
     .attr('font-family', FONT).attr('font-size', 14 * s).attr('font-weight', 700).attr('fill', INK).text(r => `${r + 1}번째`);
+  svg.selectAll('g.groups').data([0]).join('g').attr('class', 'groups').selectAll('text').data(rows.filter(r => r.first), r => r.g).join('text')
+    .attr('x', 0).attr('y', r => r.y + fs * .35).attr('font-family', FONT).attr('font-size', 15 * s).attr('font-weight', 700)
+    .attr('fill', r => r.g === 0 ? ROW_ON : SUB).text(r => `${GN[r.g]} ${cnt[r.g]}명`);
 
-  // 묶음 이름 (좁혀짐 N명 / 나머지 N명 / 고르는 중 N명)
-  tr(svg.selectAll('g.groups').data([0]).join('g').attr('class', 'groups').selectAll('text').data(rows.filter(r => r.first), r => r.g)
-    .join(en => en.append('text').attr('y', r => r.y + rh * .8).attr('opacity', 0), up => up, ex => ex.remove())
-    .attr('x', 0).attr('font-family', FONT).attr('font-size', 15 * s).attr('font-weight', 700)
-    .attr('fill', r => r.g === 0 ? '#1a7f37' : SUB).text(r => `${GN[r.g]} ${cnt[r.g]}명`))
-    .attr('y', r => r.y + rh * .8).attr('opacity', 1);
-
-  const fs = Math.min(13 * s, rh * .85);
   const g = svg.selectAll('g.rows').data([0]).join('g').attr('class', 'rows').selectAll('g.row').data(rows, r => r.p.id)
-    .join(en => en.append('g').attr('class', 'row').attr('transform', r => `translate(0,${r.y})`).attr('opacity', 0), up => up, ex => ex.remove());
-  tr(g).attr('transform', r => `translate(0,${r.y})`).attr('opacity', 1);
-  // 이름 (묶음 이름 줄은 비움)
+    .join(en => { const e = en.append('g').attr('class', 'row').attr('opacity', 0); e.transition().duration(400).attr('opacity', 1); return e; })
+    .attr('transform', r => `translate(0,${r.y})`);
+  g.attr('data-tip', r => `${r.p.display} · ${r.p.picks.map(q => TOPIC[q.tp][0]).join(' → ')}`);
   g.selectAll('text.nm').data(r => [r]).join('text').attr('class', 'nm')
-    .attr('x', left - 8 * s).attr('y', rh * .78).attr('text-anchor', 'end').attr('font-family', FONT)
-    .attr('font-size', fs).attr('fill', r => r.p.anon ? MUTE : SUB).text(r => rh >= 9 ? r.p.display : '');
-  g.selectAll('rect').data(r => r.rs).join('rect')
-    .attr('x', d => left + cw * d.s + 2).attr('width', d => cw * d.n - 4).attr('height', rh).attr('rx', Math.min(4, rh / 3))
-    .attr('fill', d => TOPIC[d.tp][1]);
-  g.selectAll('text.lb').data(r => rh >= 9 ? r.rs.filter(d => cw * d.n > 40) : []).join('text').attr('class', 'lb')
-    .attr('x', d => left + cw * d.s + 9).attr('y', rh * .74).attr('font-family', FONT).attr('font-size', fs * .92)
-    .attr('font-weight', 600).attr('fill', '#fff').attr('pointer-events', 'none')
-    .text(d => TOPIC[d.tp][0] + (d.n > 1 ? ` ×${d.n}` : ''));
+    .attr('x', left - 18 * s).attr('dy', '.35em').attr('text-anchor', 'end').attr('font-family', FONT)
+    .attr('font-size', fs).attr('fill', r => r.p.anon ? MUTE : SUB).text(r => step >= 11 ? r.p.display : '');
+  // 연결선: 같은 주제를 연달아 고르면 굵게(초록이면 초록), 아니면 가는 회색
+  g.selectAll('line').data(r => r.p.picks.slice(1).map((q, i) => ({ i, same: q.tp === r.p.picks[i].tp, on: q.tp === r.last }))).join('line')
+    .attr('x1', d => cx(d.i)).attr('x2', d => cx(d.i + 1)).attr('y1', 0).attr('y2', 0)
+    .attr('stroke', d => d.same ? (d.on ? ROW_ON : ROW_OFF) : '#e3e6e8')
+    .attr('stroke-width', d => d.same ? rad * 1.5 : 1.5).attr('stroke-linecap', 'round');
+  g.selectAll('circle').data(r => r.p.picks.map((q, i) => ({ i, on: q.tp === r.last }))).join('circle')
+    .attr('cx', d => cx(d.i)).attr('r', rad).attr('fill', d => d.on ? ROW_ON : ROW_OFF);
+  g.selectAll('text.tp').data(r => [r]).join('text').attr('class', 'tp')
+    .attr('x', r => cx(r.p.picks.length - 1) + rad + 10 * s).attr('dy', '.35em').attr('font-family', FONT)
+    .attr('font-size', fs).attr('font-weight', 700).attr('fill', r => r.g === 0 ? INK : SUB)
+    .text(r => step >= 9 ? `${TOPIC[r.last][0]}${r.t > 1 ? ' ×' + r.t : ''}` : '');
   return { rows, cnt };
 }
