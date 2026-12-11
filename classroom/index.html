@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>우리 반 피드 실험 · ebuTuoY</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ac:#2fb344;--ink:#14171a;--sub:#5f6670;--line:#e6e8ea;--bg:#fff;--soft:#f4f6f5;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;max-width:520px;margin:0 auto;font-size:15px;line-height:1.45;word-break:keep-all}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+.logo i{width:22px;height:16px;border-radius:5px;background:var(--ac);position:relative}
+.logo i::after{content:"";position:absolute;left:8px;top:4px;border:4px solid transparent;border-left:6px solid #fff;border-right:0}
+.top .sp{flex:1}
+.tag{font-size:12px;color:var(--sub);background:var(--soft);padding:3px 8px;border-radius:99px}
+.dots{display:flex;gap:5px}
+.dots b{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.view{padding:20px 16px 40px}
+h1{font-size:26px;line-height:1.3;letter-spacing:-.5px;margin:8px 0 10px}
+.lead{color:var(--sub);margin-bottom:24px}
+label{display:block;font-size:13px;color:var(--sub);margin:18px 0 6px}
+.row{display:flex;gap:8px}
+input{font:inherit;font-size:17px;flex:1;min-width:0;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--ac)}
+.ghost{padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;white-space:nowrap}
+.go{display:block;width:100%;margin-top:26px;padding:15px;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;font-size:17px}
+.go:disabled{opacity:.5}
+.err{color:#c62828;font-size:14px;margin-top:12px;min-height:1em}
+.small{font-size:12.5px;color:var(--sub);margin-top:14px}
+.ask{font-size:15px;font-weight:700;padding:14px 16px 4px}
+.ask small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.now{display:flex;gap:10px;align-items:center;margin:10px 16px 4px;padding:8px;border-radius:12px;background:var(--soft)}
+.now img{width:88px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
+.now p{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.now small{display:block;color:var(--sub);font-size:11.5px}
+.list{padding:6px 16px 32px;display:grid;gap:18px}
+.card{display:block;text-align:left;width:100%}
+.card .th{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#e9ecef}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .t{margin-top:8px;font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .m{font-size:12.5px;color:var(--sub);margin-top:3px}
+.card:active .th{outline:3px solid var(--ac)}
+.wait{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(255,255,255,.92);opacity:0;pointer-events:none;transition:opacity .2s}
+.wait.on{opacity:1;pointer-events:auto}
+.wait div{text-align:center;font-weight:700}
+.wait small{display:block;font-weight:400;color:var(--sub);margin-top:4px;font-size:13px}
+.bar{width:140px;height:4px;border-radius:2px;background:var(--line);margin:14px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:40%;background:var(--ac);border-radius:2px;animation:slide .8s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.res h2{font-size:24px;line-height:1.35;letter-spacing:-.4px;margin:4px 0 18px}
+.res h2 b{color:var(--ac)}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font-size:52px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.big span{color:var(--sub);font-size:14px}
+.meter{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#d9efdc,var(--ac));margin:14px 0 4px}
+.meter i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub)}
+.path{display:flex;align-items:center;gap:0;margin:6px 0 2px}
+.path .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.path .st+.st::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--line);z-index:0}
+.path .st i{width:28px;height:28px;border-radius:50%;position:relative;z-index:1;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.path .st span{font-size:12px;color:var(--sub)}
+.path .st em{font-style:normal;font-size:11px;color:#9aa0a6}
+.h3{font-size:13px;color:var(--sub);margin-bottom:8px}
+.msg{color:var(--sub);margin:16px 2px}
+.look{text-align:center;font-weight:700;padding:14px;border-radius:14px;background:var(--soft)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i></i>ebuTuoY</div><div class="sp"></div>
+  <div class="dots" id="dots" hidden></div>
+  <span class="tag" id="mode" hidden>로컬 모드</span>
+</header>
+<main id="app"><div class="view"><p class="lead">불러오는 중…</p></div></main>
+<div class="wait" id="wait" aria-live="polite"><div>다음 추천<small>방금 고른 영상을 보고 목록을 바꾸는 중</small><div class="bar"><i></i></div></div></div>
+
+<script type="module">
+import { MAXP, TOPIC, E, thumb, fmtV, ago, loadPool, randomNick, NAME_MAX, cleanName, newState, firstFeed, applyPick, nextList, biasOf, topCount, cleanCode, openStore } from './shared.js';
+
+const $ = s => document.querySelector(s), app = $('#app');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const qs = new URLSearchParams(location.search);
+let code = cleanCode(qs.get('s')), store, pool, st, list, nick, name = '', pid;
+const who = () => name || nick;
+
+function dots() {
+  const d = $('#dots'); d.hidden = false;
+  d.innerHTML = Array.from({ length: MAXP }, (_, i) => `<b style="${st.picks[i] ? `background:${TOPIC[st.picks[i].tp][1]}` : ''}"></b>`).join('');
+}
+
+function renderJoin(err = '') {
+  app.innerHTML = `<div class="view">
+    <h1>우리 반 피드 실험</h1>
+    <p class="lead">앞 화면의 4글자 코드를 넣으면 체험이 시작돼요.</p>
+    <form id="join" novalidate>
+    <label for="code">세션 코드</label>
+    <div class="row"><input id="code" value="${E(code)}" placeholder="앞 화면의 4글자" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
+    <button class="go" id="start">시작하기</button>
+    </form>
+    <p class="err" id="err">${E(err)}</p>
+    <p class="small">이름은 다음 화면에서 넣어요(비워 두면 익명). 계정·연락처는 모으지 않아요.</p>
+  </div>`;
+  $('#join').onsubmit = e => { e.preventDefault(); start(); };
+  $('#code').focus();
+}
+
+async function start() {
+  const btn = $('#start'); btn.disabled = true; $('#err').textContent = '';
+  code = cleanCode($('#code').value);
+  try {
+    if (!code) throw new Error('세션 코드를 넣어 주세요.');
+    const meta = await store.getMeta(code);
+    if (!meta || !meta.active) throw new Error('열려 있는 세션이 아니에요. 앞 화면의 코드를 다시 확인해 주세요.');
+    // 코드가 맞으면 도입부로 이동(이름은 도입부에서 입력). 예전 5개 고르기 화면은 ?old=1 로만.
+    if (!qs.has('old')) { location.href = new URL(`../?s=${code}${qs.has('local') ? '&local' : ''}`, location.href).href; return; }
+    history.replaceState(null, '', `?s=${code}${qs.has('local') ? '&local' : ''}`);
+    pid = store.uid;
+    st = newState(); list = firstFeed(pool);
+    await store.save(code, pid, { ...ident(), n: 0 });
+    renderFeed();
+  } catch (e) {
+    console.warn(e); $('#err').textContent = e.message?.startsWith('PERMISSION') ? '저장 권한이 없어요. 세션이 닫혔을 수 있어요.' : (e.message || '연결에 실패했어요.');
+    btn.disabled = false;
+  }
+}
+
+const ident = () => name ? { name, nick, anon: false } : { nick, anon: true };
+
+function card(v, i) {
+  return `<button class="card" data-i="${i}"><div class="th"><img src="${thumb(v.id)}" alt="" loading="lazy"></div>
+    <p class="t">${E(v.t)}</p><p class="m">${E(v.ch)} · 조회수 ${fmtV(v.v)} · ${ago(v.d)}</p></button>`;
+}
+
+function renderFeed() {
+  dots();
+  const n = st.picks.length, cur = st.cur;
+  app.innerHTML = `${cur ? `<div class="now"><img src="${thumb(cur.id)}" alt=""><div><small>방금 고른 영상</small><p>${E(cur.t)}</p></div></div>` : ''}
+    <p class="ask">${n ? `다음 추천 · ${n + 1}번째 선택` : '첫 번째로 볼 영상을 골라 주세요'}<small>${n ? '아래로 내리면 더 있어요' : '마음 가는 대로 하나만 누르면 돼요'} (${n + 1}/${MAXP})</small></p>
+    <div class="list">${list.map(card).join('')}</div>`;
+  scrollTo(0, 0);
+}
+
+let busy = false;
+app.addEventListener('click', async e => {
+  const b = e.target.closest('.card[data-i]'); if (!b || busy) return; busy = true;
+  const v = list[+b.dataset.i];
+  applyPick(st, v); dots();
+  const done = st.picks.length === MAXP;
+  const bias = done ? biasOf(st.picks) : undefined;
+  const save = store.save(code, pid, { ...ident(), n: st.picks.length, picks: st.picks, ...(done ? { bias, done: true } : {}) }).catch(err => console.warn('저장 실패', err));
+  $('#wait').classList.add('on');
+  if (!done) list = nextList(pool, st);
+  await Promise.all([wait(done ? 900 : 700), save]);
+  $('#wait').classList.remove('on');
+  if (done) { localStorage.setItem(`ebt:done:${code}:${pid}`, JSON.stringify({ name: who(), picks: st.picks })); renderResult(who(), st.picks); }
+  else renderFeed();
+  busy = false;
+});
+
+function renderResult(nk, picks) {
+  const bias = biasOf(picks), top = topCount(picks), cnt = {};
+  picks.forEach(p => cnt[p.tp] = (cnt[p.tp] || 0) + 1);
+  st = st || newState(); st.picks = picks; dots();
+  const msg = top.n >= 4 ? '목록 위쪽의 인기 영상을 따라가다 보니 한 주제로 좁혀졌어요. 다른 주제는 목록 맨 아래, 조회수 낮은 칸에만 있었어요.'
+    : top.n === 3 ? '절반 넘게 같은 주제였어요. 고를 때마다 그 주제가 추천 목록을 더 많이 차지했어요.'
+    : '여러 주제를 골랐네요. 그래도 추천 목록은 매번 방금 고른 쪽으로 기울어 있었어요.';
+  app.innerHTML = `<div class="view res">
+    <p class="small" style="margin:0">${E(nk)} 님의 결과</p>
+    <h2>5번 중 <b>${top.n}번</b> 같은 주제<br>(${E(TOPIC[top.tp][0])})를 골랐어요</h2>
+    <div class="box"><div class="h3">편향 지수</div>
+      <div class="big"><b>${bias}</b><span>/ 100</span></div>
+      <div class="meter"><i style="left:${bias}%"></i></div><div class="scale"><span>0 · 골고루</span><span>100 · 한 주제만</span></div>
+      <p class="small">100 × (1 − 주제 엔트로피 ÷ ln 5). 5번 모두 다른 주제면 0, 모두 같으면 100.</p></div>
+    <div class="box"><div class="h3">내가 고른 길</div>
+      <div class="path">${picks.map((p, i) => `<div class="st"><i style="background:${TOPIC[p.tp][1]}"></i><span>${E(TOPIC[p.tp][0])}</span><em>${i + 1}번째</em></div>`).join('')}</div></div>
+    <p class="msg">${msg}</p>
+    <div class="look">이제 앞 화면을 봐 주세요</div>
+  </div>`;
+}
+
+async function init() {
+  try {
+    [store, pool] = await Promise.all([openStore(), loadPool()]);
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<div class="view"><h1>연결하지 못했어요</h1><p class="lead">새로고침해 보세요. 계속 안 되면 앞 화면의 안내를 따라 주세요.</p></div>`; return;
+  }
+  if (store.mode === 'local') $('#mode').hidden = false;
+  const prev = code && localStorage.getItem(`ebt:done:${code}:${store.uid}`);
+  if (prev) { const p = JSON.parse(prev); renderResult(p.name || p.nick, p.picks); return; }
+  nick = randomNick();
+  renderJoin();
+}
+init();
+</script>
+</body>
+</html>

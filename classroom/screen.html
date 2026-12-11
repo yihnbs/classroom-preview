@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 피드 실험 · 발표 화면</title>
+<link rel="icon" href="data:,">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--ac:#2fb344;--ink:#14171a;--sub:#5f6670;--mute:#9aa0a6;--line:#e3e6e8;--bg:#f6f7f5;--card:#fff;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);word-break:keep-all}
+button{font:inherit;cursor:pointer}
+.wrap{height:100vh;display:grid;grid-template-columns:clamp(250px,22vw,340px) 1fr;gap:18px;padding:18px}
+aside,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px}
+aside{display:flex;flex-direction:column;padding:20px;gap:14px;min-height:0}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+.logo i{width:24px;height:17px;border-radius:5px;background:var(--ac);position:relative}
+.logo i::after{content:"";position:absolute;left:9px;top:4.5px;border:4px solid transparent;border-left:6px solid #fff;border-right:0}
+aside h1{font-size:24px;letter-spacing:-.5px;line-height:1.25}
+.qr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;place-items:center;aspect-ratio:1}
+.qr img,.qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+.url{font-size:12px;color:var(--sub);word-break:break-all;text-align:center}
+.code{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.code span{color:var(--sub);font-size:13px}
+.code b{font-size:34px;letter-spacing:4px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 8px;text-align:center}
+.stats b{display:block;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats small{color:var(--sub);font-size:12px}
+.sp{flex:1}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--sub)}
+.btns button.demo{border-color:var(--ac);color:#1d7f2e}
+.mode{font-size:11.5px;color:var(--sub)}
+.mode b{color:#b26a00}
+main{display:grid;grid-template-rows:auto 1fr auto;gap:14px;min-height:0}
+.head{padding:4px 6px 0}
+.head h2{font-size:clamp(26px,2.6vw,40px);letter-spacing:-.8px;line-height:1.2}
+.head h2 em{font-style:normal;color:var(--ac)}
+.head p{color:var(--sub);font-size:13px;margin-top:6px}
+.panel{padding:14px 18px;min-height:0;display:flex;flex-direction:column}
+.panel h3{font-size:14px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:16px;white-space:nowrap}
+.panel h3 small{font-weight:400;color:var(--mute);white-space:normal;text-align:right;font-size:12px}
+
+.rlg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--sub)}
+.rlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#flow{flex:1;min-height:0;position:relative;margin-top:8px}
+#flow svg,#bias svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:18px;text-align:center}
+.bottom{display:grid;grid-template-columns:1fr clamp(220px,22vw,300px);gap:14px;height:clamp(170px,26vh,230px)}
+#bias{flex:1;position:relative}
+.recent{list-style:none;padding:0;margin-top:8px;display:grid;gap:7px;overflow:hidden}
+.recent li{display:flex;align-items:center;gap:8px;font-size:14px}
+.recent li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.recent li i{width:11px;height:11px;border-radius:50%;display:inline-block;margin-left:3px}
+.recent li.anon span{color:var(--mute)}
+.tip{position:fixed;z-index:20;pointer-events:none;background:#14171a;color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;opacity:0;transition:opacity .1s;max-width:260px}
+.tip.on{opacity:1}
+.tip b{display:block;font-size:14px}
+.tip b.anon{color:#c4c9ce;font-weight:500}
+.tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.tip span{display:block;color:#c4c9ce;font-size:12px}
+.btns button.exp{color:var(--ink)}
+.btns a.rep{flex:0 0 auto;align-self:center;font-size:13px;color:#1d7f2e;text-decoration:underline;text-underline-offset:3px;padding:0 2px}
+.recent li em{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;width:2.2em;text-align:right}
+svg text{font-family:inherit}
+.lbl{font-size:13px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <div class="logo"><i></i>ebuTuoY</div>
+    <h1>우리 반 피드 실험</h1>
+    <div class="qr" id="qr"></div>
+    <div class="url" id="url"></div>
+    <div class="code"><span>세션 코드</span><b id="code">----</b></div>
+    <div class="stats">
+      <div><b id="sJoin">0</b><small>참가</small></div>
+      <div><b id="sProg">0</b><small>진행 중</small></div>
+      <div><b id="sDone">0</b><small>완료</small></div>
+    </div>
+    <div class="sp"></div>
+    <div class="btns">
+      <button id="reset" type="button">초기화</button>
+      <button id="fake" class="demo" type="button" hidden>가짜 참가자 30명 추가</button>
+    </div>
+    <div class="btns">
+      <button id="export" class="exp" type="button" title="이름·고른 영상·편향 지수를 JSON과 CSV 파일로 받아요">결과 내보내기</button>
+    </div>
+    <p class="mode" id="mode"></p>
+  </aside>
+  <main>
+    <div class="head">
+      <h2 id="headline">QR을 찍고 영상을 5번 골라 주세요</h2>
+      <p id="rule"></p>
+    </div>
+    <section class="panel">
+      <h3>한 사람씩 본 5번의 선택 <small>한 줄 = 한 사람 · 칸 = 고른 순서 · 같은 주제를 이어 고르면 칸이 붙어 막대가 길어짐</small></h3>
+      <div id="rowsLegend" class="rlg"></div>
+      <div id="flow"><div class="empty" id="flowEmpty">첫 선택이 들어오면 여기에 한 줄씩 생겨요</div></div>
+    </section>
+    <div class="bottom">
+      <section class="panel"><h3>사람별 편향 지수 <small>점 하나 = 끝낸 사람 1명 · 색 = 가장 많이 고른 주제</small></h3><div id="bias"></div></section>
+      <section class="panel"><h3>방금 끝낸 사람</h3><ul class="recent" id="recent"></ul></section>
+    </div>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script type="module">
+import { drawRows } from './charts.js';
+import { MAXP, TOPIC, TOPIC_KEYS, loadPool, biasOf, topCount, isNarrowed, NARROW_RULE, newCode, cleanCode, openStore, simulatePerson, fakeIdentity, normalizePeople, toResults, toCSV, download } from './shared.js';
+
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+let store, code, unwatch = null, real = {}, fake = {}, timers = [];
+
+/* ---------- 세션 ---------- */
+async function useSession(c) {
+  code = c;
+  localStorage.setItem('ebt:screen-code', code);
+  const p = new URLSearchParams(location.search); p.set('s', code);
+  history.replaceState(null, '', '?' + p.toString().replace(/=(&|$)/g, '$1'));
+  $('#code').textContent = code;
+  // QR은 도입부(배포 주소 /intro/ = 이 폴더의 한 단계 위)로. 참가자 화면 index.html?s=코드도 그대로 쓸 수 있음.
+  const url = new URL(`../?s=${code}${qs.has('local') ? '&local' : ''}`, location.href).href;
+  const joinUrl = new URL(`./${qs.has('local') ? '?local' : ''}`, location.href).href.replace(/^https?:\/\//, '');
+  $('#url').textContent = `${url.replace(/^https?:\/\//, '')}  ·  코드 입력: ${joinUrl}`;
+  $('#qr').innerHTML = '';
+  if (window.QRCode) new QRCode($('#qr'), { text: url, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M });
+  else $('#qr').textContent = 'QR 라이브러리를 불러오지 못했어요. 아래 주소를 띄워 주세요.';
+  unwatch && unwatch();
+  real = {}; fake = {};
+  unwatch = store.watch(code, v => { real = v || {}; schedule(); }, e => {
+    console.warn(e);
+    $('#headline').textContent = '이 세션의 기록을 읽을 권한이 없어요';
+    $('#mode').textContent = '세션을 만든 브라우저에서만 참가 기록을 볼 수 있어요. 초기화를 눌러 새 세션을 만드세요.';
+  });
+  schedule();
+}
+
+async function boot() {
+  store = await openStore();
+  const local = store.mode === 'local';
+  $('#mode').innerHTML = local ? '<b>로컬 모드</b> · Firebase 설정 전이라 같은 컴퓨터의 탭끼리만 연결돼요' : 'Firebase 연결됨';
+  if (local || qs.has('demo')) $('#fake').hidden = false;
+  $('#rule').textContent = `${NARROW_RULE}. 편향 지수 = 100 × (1 − 주제 엔트로피 ÷ ln 5).`;
+  let c = cleanCode(qs.get('s')) || localStorage.getItem('ebt:screen-code') || newCode();
+  let meta = await store.getMeta(c);
+  if (meta && !meta.active) { c = newCode(); meta = null; }
+  // Firebase 규칙상 참가 기록은 세션 주인(만든 브라우저의 익명 ID)만 읽을 수 있어요 → 남의 세션이면 새로 만듦
+  if (meta && store.mode === 'firebase' && meta.owner !== store.uid) {
+    console.warn(`세션 ${c}은 다른 브라우저에서 만들어서 읽을 수 없어요. 새 코드를 만듭니다.`); c = newCode(); meta = null;
+  }
+  if (!meta) await store.createSession(c);
+  await useSession(c);
+}
+
+$('#reset').onclick = async () => {
+  if (!confirm(`지금 세션(${code})을 닫고 새 코드로 시작할까요?\n${store.mode === 'local' ? '로컬 기록은 지워집니다.' : '참가 기록은 Firebase 콘솔에 남아 있고, 지우려면 콘솔에서 지워야 해요.'}`)) return;
+  timers.forEach(clearTimeout); timers = [];
+  try { await store.closeSession(code); } catch (e) { console.warn(e); alert('이 세션을 닫을 권한이 없어요(다른 기기에서 만든 세션). 새 코드로만 바꿉니다.'); }
+  const c = newCode(); await store.createSession(c); await useSession(c);
+};
+
+/* ---------- 가짜 참가자 (로컬 모드 또는 ?demo=1) ---------- */
+$('#fake').onclick = async () => {
+  const pool = await loadPool();
+  for (let i = 0; i < 30; i++) {
+    const id = 'demo-' + Math.random().toString(36).slice(2, 9);
+    const picks = simulatePerson(pool);
+    const who = fakeIdentity();
+    let t = Math.random() * 3500;
+    const put = data => store.mode === 'local' ? store.save(code, id, data) : (fake[id] = { ...data, ts: Date.now() }, schedule());
+    timers.push(setTimeout(() => put({ ...who, n: 0 }), t));
+    for (let k = 1; k <= MAXP; k++) {
+      t += 500 + Math.random() * 1100;
+      const done = k === MAXP, pk = picks.slice(0, k);
+      timers.push(setTimeout(() => put({ ...who, n: k, picks: pk, ...(done ? { bias: biasOf(pk), done: true } : {}) }), t));
+    }
+  }
+};
+
+/* ---------- 그리기 ---------- */
+let pending = 0;
+function schedule() { if (!pending) pending = setTimeout(() => { pending = 0; render(); }, 120); }
+addEventListener('resize', schedule);
+
+// {id, name, nick, anon, display, done, ts, picks} · display = 이름(없으면 닉네임), 같은 이름은 "(2)"
+const people = () => normalizePeople({ ...real, ...fake });
+
+function render() {
+  const P = people(), done = P.filter(p => p.done && p.picks.length === MAXP);
+  $('#sJoin').textContent = P.length;
+  $('#sProg').textContent = P.length - done.length;
+  $('#sDone').textContent = done.length;
+  const nar = done.filter(p => isNarrowed(p.picks)).length;
+  $('#headline').innerHTML = done.length
+    ? `${done.length}명 중 <em>${nar}명</em>이 5번 만에 한 주제로 좁혀졌어요`
+    : P.length ? `${P.length}명이 고르는 중이에요` : 'QR을 찍고 영상을 5번 골라 주세요';
+  drawFlow(P); drawBias(done); drawRecent(done);
+}
+
+function drawFlow(P) {
+  const box = $('#flow');
+  $('#flowEmpty').style.display = P.some(p => p.picks.length) ? 'none' : '';
+  const svg = d3.select(box).selectAll('svg').data([0]).join('svg');
+  drawRows(svg, P, { W: box.clientWidth, H: box.clientHeight }); // charts.js
+  // 범례: 지금까지 고른 주제만, 많이 고른 순
+  const c = {}; P.forEach(p => p.picks.forEach(q => c[q.tp] = (c[q.tp] || 0) + 1));
+  $('#rowsLegend').innerHTML = Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => `<span><i style="background:${TOPIC[k][1]}"></i>${TOPIC[k][0]}</span>`).join('');
+}
+
+function drawBias(done) {
+  const box = $('#bias'), W = box.clientWidth, H = box.clientHeight;
+  const svg = d3.select(box).selectAll('svg').data([0]).join('svg');
+  const m = { l: 14, r: 14, b: 34, t: 8 };
+  const x = d3.scaleLinear([0, 100], [m.l, W - m.r]);
+  const ticks = [0, 17, 34, 41, 58, 69, 100]; // 5번 선택으로 나올 수 있는 값
+  const base = H - m.b;
+  const ax = svg.selectAll('g.ax').data([0]).join('g').attr('class', 'ax');
+  ax.selectAll('line').data([0]).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', base + 1).attr('y2', base + 1).attr('stroke', '#cfd4d8');
+  ax.selectAll('text.t').data(ticks).join('text').attr('class', 't').attr('x', x).attr('y', base + 16).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#5f6670').text(d => d);
+  ax.selectAll('text.e').data([[0, '골고루', 'start'], [100, '한 주제만', 'end']]).join('text').attr('class', 'e')
+    .attr('x', d => x(d[0])).attr('y', base + 31).attr('text-anchor', d => d[2]).attr('font-size', 11).attr('fill', '#9aa0a6').text(d => d[1]);
+  // 같은 값끼리 위로 쌓기 (한 줄에 다 안 들어가면 옆으로 여러 줄)
+  const by = d3.group([...done].sort((a, b) => a.ts - b.ts), p => biasOf(p.picks));
+  const maxN = d3.max([...by.values()], v => v.length) || 1, availH = base - m.t - 18;
+  let r = 6, rows, ncol;
+  for (;; r -= .5) { rows = Math.max(1, Math.floor(availH / (2 * r + 1))); ncol = Math.ceil(maxN / rows); if (ncol * (2 * r + 1) <= 40 || r <= 2.5) break; }
+  const dots = [], heads = [];
+  by.forEach((ps, b) => {
+    const nc = Math.ceil(ps.length / rows), w = nc * (2 * r + 1);
+    ps.forEach((p, i) => dots.push({ id: p.id, p, cx: x(b) - w / 2 + r + .5 + Math.floor(i / rows) * (2 * r + 1), cy: base - r - 1 - (i % rows) * (2 * r + 1), tp: topCount(p.picks).tp }));
+    heads.push({ b, n: ps.length, y: base - Math.min(ps.length, rows) * (2 * r + 1) - 5 });
+  });
+  svg.selectAll('circle').data(dots, d => d.id).join(en => en.append('circle').attr('cx', d => d.cx).attr('cy', d => d.cy - 20).attr('r', 0))
+    .attr('fill', d => TOPIC[d.tp][1]).style('cursor', 'default')
+    .on('mouseenter mousemove', (e, d) => showTip(e, d.p)).on('mouseleave', hideTip)
+    .transition().duration(500).attr('cx', d => d.cx).attr('cy', d => d.cy).attr('r', r);
+  svg.selectAll('text.cnt').data(heads, d => d.b).join('text').attr('class', 'cnt lbl').attr('pointer-events', 'none').attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#14171a')
+    .attr('x', d => x(d.b)).attr('y', d => d.y).text(d => `${d.n}명`);
+  const mean = done.length ? d3.mean(done, p => biasOf(p.picks)) : null;
+  const mg = svg.selectAll('g.mean').data(mean == null ? [] : [mean]).join(en => { const g = en.append('g').attr('class', 'mean').attr('pointer-events', 'none'); g.append('line'); g.append('text'); return g; });
+  mg.select('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', base).attr('stroke', '#14171a').attr('stroke-dasharray', '3 3');
+  mg.select('text').attr('x', d => x(d) + (d > 80 ? -6 : 6)).attr('y', m.t + 12).attr('text-anchor', d => d > 80 ? 'end' : 'start')
+    .attr('font-size', 13).attr('font-weight', 700).attr('fill', '#14171a').attr('class', 'lbl').text(d => `평균 ${Math.round(d)}`);
+}
+
+function drawRecent(done) {
+  const last = [...done].sort((a, b) => b.ts - a.ts).slice(0, 6);
+  d3.select('#recent').selectAll('li').data(last, p => p.id).join(en => { const li = en.append('li'); li.append('span'); li.append('b'); li.append('em'); return li; })
+    .order()
+    .classed('anon', p => p.anon)
+    .call(li => li.select('span').text(p => p.display).attr('title', p => p.anon ? `${p.display} (익명)` : p.display))
+    .call(li => li.select('b').selectAll('i').data(p => p.picks).join('i').style('background', q => TOPIC[q.tp][1]))
+    .call(li => li.select('em').text(p => biasOf(p.picks)));
+}
+
+/* ---------- 점 위에 올리면 이름과 고른 주제 ---------- */
+const tip = $('#tip');
+function showTip(e, p) {
+  tip.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = p.display + (p.anon ? ' · 익명' : ''); b.className = p.anon ? 'anon' : ''; tip.append(b);
+  const row = document.createElement('div');
+  p.picks.forEach(q => { const i = document.createElement('i'); i.style.background = TOPIC[q.tp][1]; row.append(i); });
+  const sp = document.createElement('span'); sp.textContent = `${p.picks.map(q => TOPIC[q.tp][0]).join(' → ')} · 편향 ${biasOf(p.picks)}`;
+  tip.append(row, sp); tip.classList.add('on');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 12) + 'px';
+  tip.style.top = Math.max(8, e.clientY - h - 12) + 'px';
+}
+function hideTip() { tip.classList.remove('on'); }
+
+/* ---------- 결과 내보내기: results-{코드}-{날짜}.json + .csv ---------- */
+$('#export').onclick = async () => {
+  const btn = $('#export'); btn.disabled = true;
+  try {
+    const [pool, meta] = await Promise.all([loadPool(), store.getMeta(code)]);
+    const res = toResults({ code, meta, raw: { ...real, ...fake }, pool, mode: store.mode });
+    const d = new Date(), date = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+    download(`results-${code}-${date}.json`, JSON.stringify(res, null, 2), 'application/json');
+    await new Promise(r => setTimeout(r, 300));
+    download(`results-${code}-${date}.csv`, toCSV(res), 'text/csv;charset=utf-8');
+  } catch (e) { console.error(e); alert('내보내기에 실패했어요: ' + (e.message || e)); }
+  btn.disabled = false;
+};
+
+boot().catch(e => { console.error(e); $('#headline').textContent = '연결에 실패했어요'; $('#mode').textContent = String(e.message || e); });
+</script>
+</body>
+</html>
