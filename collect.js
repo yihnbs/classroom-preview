@@ -34,7 +34,7 @@ window.COLLECT=(()=>{
   /* ---------- 이름 묻기 (기상 화면 위에 덮는 작은 창) ---------- */
   const ov=document.createElement('div');ov.className='ixjoin';
   ov.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(10,4,3,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:15px/1.5 var(--pf);color:#fff;padding:20px';
-  ov.innerHTML=`<form style="width:min(340px,100%);background:#1c1c1e;border-radius:20px;padding:22px 20px 18px;box-shadow:0 20px 60px #0008" novalidate>
+  ov.innerHTML=`<form style="word-break:keep-all;width:min(340px,100%);background:#1c1c1e;border-radius:20px;padding:22px 20px 18px;box-shadow:0 20px 60px #0008" novalidate>
     <div style="font-size:12px;color:#9a9aa0">발표 세션 <b style="color:#fff">${code}</b></div>
     <div style="font:700 20px/1.3 var(--pf);margin:4px 0 14px">이름을 적어 주세요</div>
     <input name="n" maxlength="12" autocomplete="off" placeholder="이름 (비워 두면 익명)" style="width:100%;box-sizing:border-box;font:16px var(--pf);padding:12px 14px;border-radius:12px;border:1px solid #3a3a3c;background:#2c2c2e;color:#fff;outline:none">

@@ -21,7 +21,7 @@ window.CHAT=(()=>{
   addEventListener('keydown',()=>{SND.ready=true;SND.unlock()},{capture:true});
   const TP={economy:['경제','#1e9e6a'],gaming:['게임','#6d4aff'],food:['음식','#ff6a2b'],music:['음악','#ff2e6e'],science:['과학','#0b8aa0']};
   const tpName=k=>(window.IX?.TOPIC?.[k]||TP[k]||[k])[0],tpCol=k=>(window.IX?.TOPIC?.[k]||TP[k]||[0,'#999'])[1];
-  // 친구: 이름·피드 주제·말풍선 옆 점 색. 사진은 assets/friends/1~4 (.jpg → .png), 없으면 회색 원
+  // 친구: 이름·피드 주제·말풍선 옆 점 색. 프사는 assets/friends/1~4 (.jpg → .png → .svg 그림), 없으면 회색 원
   const F=[
     {n:'민지',tp:'economy',lab:'경제',kw:/코스피|주식|증시|금리|환율|경제|투자|부동산/},
     {n:'준호',tp:'gaming',lab:'LCK',sb:'롤·e스포츠',kw:/LCK|T1|젠지|결승|월즈|페이커|롤/i},
@@ -29,7 +29,7 @@ window.CHAT=(()=>{
     {n:'도윤',tp:'music',lab:'아이돌',sb:'케이팝',kw:/M\/V|MV|무대|STAGE|Performance|아이돌/i}];
   F.forEach((f,i)=>{f.i=i;f.img=null;
     const tryLoad=ext=>{const im=new Image();im.onload=()=>{f.img=im.src;document.querySelectorAll(`.fav[data-f="${i}"]`).forEach(addImg)};
-      im.onerror=()=>{if(ext==='jpg')tryLoad('png')};im.src=`assets/friends/${i+1}.${ext}`};tryLoad('jpg')});
+      im.onerror=()=>{if(ext==='jpg')tryLoad('png');else if(ext==='png')tryLoad('svg')};im.src=`assets/friends/${i+1}.${ext}`};tryLoad('jpg')});
   const SIL=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.5" r="7" fill="#fff"/><path d="M6.5 37c1.3-8 6.8-12.5 13.5-12.5S32.2 29 33.5 37z" fill="#fff"/></svg>`;
   function addImg(el){const f=F[+el.dataset.f];if(!f.img||el.querySelector('img'))return;const im=document.createElement('img');im.src=f.img;im.alt='';el.appendChild(im)}
   const fav=(i,cls='')=>`<span class="fav ${cls}" data-f="${i}">${SIL}${F[i].img?`<img src="${E(F[i].img)}" alt="">`:''}</span>`;
@@ -61,9 +61,7 @@ window.CHAT=(()=>{
   function flush(){clearTimeout(qT);qT=null;let n=0;while(queue.length){const q=queue.shift();add(q.w,q.t,{at:q.at});n++}if(n)renderStack(false)}
   function wakeInit(){const st=$('#nstack');if(!st)return;const base=now();
     // 소리 켜기 안내(첫 터치 전에는 브라우저가 소리를 막음)
-    const it=$('#intro');if(it&&!it.querySelector('.sndon')){const b=document.createElement('button');b.className='sndon';b.type='button';b.textContent='소리 켜기';
-      b.onclick=e=>{e.stopPropagation();SND.on=true;SND.unlock();setTimeout(()=>SND.ding(),80);b.remove()};it.appendChild(b);
-      addEventListener('pointerdown',()=>setTimeout(()=>b.remove(),0),{once:true,capture:true})}
+    // (소리 켜기·끄기는 화면 오른쪽 위 스피커 아이콘이 맡음. 첫 터치 때 소리가 풀림)
     drip(WAKE[0],base,900)}
   const ignoreMins=n=>[0,3,4][n]||3;
   function ignore(n){drip(WAKE[n]||[],now()-ignoreMins(n),250)}
@@ -99,7 +97,8 @@ window.CHAT=(()=>{
   let choices=null;
   function foot(){const f=$('#cfoot');if(!f)return;
     f.innerHTML=choices?`<div class="cchoice">${choices.map((c,i)=>`<button data-c="r${i}">${E(c)}</button>`).join('')}</div>`:'';
-    f.insertAdjacentHTML('beforeend',`<div class="cin"><span class="cplus">+</span><span class="cfield">메시지 입력</span><span class="csend"></span></div>`)}
+    f.insertAdjacentHTML('beforeend',`<div class="cin"><span class="cplus">+</span><span class="cfield">메시지 입력</span><span class="csend"></span></div>`);
+    const lg=$('#clog');if(lg)lg.scrollTop=lg.scrollHeight}   // 답장 버튼이 생기며 대화창이 줄어도 마지막 말풍선이 가리지 않게
   let typingEl=null;
   function typing(w,on){const lg=$('#clog');if(typingEl){typingEl.remove();typingEl=null}if(!on||!lg)return;
     typingEl=document.createElement('div');typingEl.className='cm fr typ';typingEl.innerHTML=`${fav(w)}<div class="cbody"><span class="cname">${E(F[w].n)}</span><span class="bub"><i></i><i></i><i></i></span></div>`;
@@ -162,11 +161,14 @@ window.CHAT=(()=>{
       const c=P.filter(v=>v.tp===tp&&(!sb||v.sb===sb)&&v.v>3e4).sort((a,b)=>b.v-a.v);if(c.length)return pickOne(c.slice(0,6))}return null}
   async function start(){flush();
     phase='first';window.ST?.pickup(now());show();
+    // 읽으면 바로 "1"이 사라지고 친구들이 알아챔
+    await wait(650);await say(pickOne([0,1,3]),'오 읽었다 ㅋㅋ');
+    if(Math.random()<.6)await say(2,pickOne(['@너 답장 ㄱㄱ','읽었으면 대답해라 ㅋㅋ']));
     window.IX?.tip('단톡방에 답장을 골라 보세요');
     ask(REPLIES,async i=>{
       const R=[refEcon(),refLck(),refFood(),refIdol()];friendV=pickFriendVideo();
       window.IX?.tip('');
-      if(i===2){await say(1,'ㅋㅋㅋ 1 없어진 거 다 봤다');await say(2,'읽씹 ㄷㄷ')}else await say(2,i===0?'ㅋㅋ 이제 일어남?':'굿모닝 ㅋㅋ');
+      if(i===2){await say(1,'읽고 씹는 거 다 보임 ㅋㅋ');await say(2,'읽씹 ㄷㄷ')}else await say(2,i===0?'ㅋㅋ 이제 일어남?':'굿모닝 ㅋㅋ');
       await say(0,'그래서 너 그거 봤어?');
       await say(1,'뭐를');
       await say(0,`${R[0]} ㄹㅇ 무서움`);
@@ -191,15 +193,19 @@ window.CHAT=(()=>{
     b.onclick=()=>{b.remove();openFree()};sc.appendChild(b);bannerEl=b;b.querySelectorAll('.fav').forEach(addImg);
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));clearTimeout(bannerT);
     bannerT=setTimeout(()=>{b.classList.remove('on');setTimeout(()=>b.remove(),400)},5200)}
-  function openFree(){flush();show();window.IX?.tip('');
-    const last=log[log.length-1];if(last&&last.w>=0&&lastReplyAt<log.length)
+  async function openFree(){flush();const had=unread()>0,last=log[log.length-1],need=last&&last.w>=0&&lastReplyAt<log.length;show();window.IX?.tip('');
+    if(had&&scriptDone){await wait(500);if(!open)return;await say(pickOne([0,1,2,3]),'오 읽었다 ㅋㅋ')}
+    if(need)
       ask(['ㅋㅋ 그냥 뜨길래 봄','알고리즘이 이거만 줌','(읽고 무시)'],async i=>{if(i<2)await say(pickOne([0,1,2,3]),pickOne(['ㅋㅋ 인정','그게 알고리즘이지','나도 그럼 ㅋㅋ']))})}
   function reaction(v,src,picks){const k=picks.length,prev=picks[k-2],own=F.find(f=>f.tp===v.tp);
     if(src==='friend')return [3,pickOne(['오 내가 보낸 거 봤네 ㅋㅋ 신기하지?','봤냐 ㅋㅋ 그거 은근 빠짐'])];
-    if(prev&&prev.tp===v.tp){run++;const w=own?own.i:rnd(0,3),n=tpName(v.tp);
-      return [w,run>=2?`${n}만 몇 시간째냐 ㅋㅋ 너 피드 이제 ${n}밖에 안 뜨겠다`:`너 또 ${n} 봄? ㅋㅋ`]}
+    // 분류 이름("경제", "엔터") 대신 채널 이름이나 친구끼리 쓸 법한 말로
+    const ch=String(v.ch||'').replace(/\s*\(.*\)$/,'').slice(0,14);
+    if(prev&&prev.tp===v.tp){run++;const w=own?own.i:rnd(0,3);
+      return [w,run>=2?pickOne(['알고리즘한테 완전 잡혔네 ㅋㅋ','아직도 폰 보냐 ㅋㅋ 그거 계속 뜨지?','이제 니 피드 그거밖에 안 뜰 듯 ㅋㅋ'])
+        :pickOne(ch?[`${ch} 정주행 각이네 ㅋㅋ`,`ㅋㅋㅋ 아직도 ${ch} 보는 중이지`]:['ㅋㅋ 그거 또 보는 중이지','하나 보면 계속 뜨지 ㅋㅋ'])]}
     run=0;
-    if(own&&k>1)return [own.i,`오 ${tpName(v.tp)} 보네? 나랑 피드 똑같아지겠다 ㅋㅋ`];
+    if(own&&k>1)return [own.i,pickOne(ch?[`헐 ${ch} 나도 맨날 봄 ㅋㅋ`,'오 그거 나도 어제 뜨던데 ㅋㅋ']:['오 그거 나도 어제 뜨던데 ㅋㅋ'])];
     if(k>1&&Math.random()<.6)return [rnd(0,3),'그건 또 어디서 뜬 거임 ㅋㅋ'];
     return null}
   function onPick(v,src,picks){if(!picks.length)return;const r=reaction(v,src,picks),final=picks.length>=(window.IX?.MAXP||5);

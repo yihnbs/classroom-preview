@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ebuTuoY 도입부 시안</title>
+<title>ebuTuoY</title>
 <meta name="x-search" content="A first-person 3D intro prototype for a YouTube-feed visualization project. You wake up in a blocky toy-style bedroom with morning light through the window, pick up a buzzing phone, open a video app laid out like a mobile video app, and choose what to watch next while the recommendations narrow with every pick. Time passes outside the window between videos, and a screen-time style result counts how often you chose similar videos before leading to the main site's upload screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;700&display=swap">
@@ -78,7 +78,7 @@ svg{width:22px;height:22px;flex:none}
 .cta{position:fixed;z-index:20;left:50%;bottom:max(20px,3vh);transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#140c08c4;backdrop-filter:blur(10px);padding:8px 8px 8px 20px;border-radius:99px;box-shadow:0 10px 40px #0006;max-width:94vw;transition:opacity .3s,transform .3s}
 .cta.hide{opacity:0;pointer-events:none;transform:translate(-50%,14px)}
 .cta p{margin:0;font-size:14px;color:#f3e6dc}
-.memo{position:fixed;z-index:20;left:12px;bottom:12px;max-width:min(330px,80vw);background:#0009;backdrop-filter:blur(8px);border-radius:14px;padding:6px 14px;font-size:13px;color:#fffd}
+.memo{display:none!important;position:fixed;z-index:20;left:12px;bottom:12px;max-width:min(330px,80vw);background:#0009;backdrop-filter:blur(8px);border-radius:14px;padding:6px 14px;font-size:13px;color:#fffd}
 .memo summary{cursor:pointer;padding:4px 0;font-weight:700}
 .memo ul{margin:6px 0;padding-left:18px}.memo li{margin:3px 0}
 /* held phone */
@@ -118,6 +118,8 @@ svg{width:22px;height:22px;flex:none}
 .launch .w2 .dw{font-size:3.4cqw;font-weight:600;color:#ff3b30}
 .launch .w2 .dn{font-size:11.5cqw;font-weight:300;letter-spacing:-.04em;margin-top:.2cqw}
 .launch .w2 .ev{margin-top:auto;border-left:.8cqw solid #ff9f0a;padding-left:1.6cqw;font-size:3cqw;font-weight:600}
+.launch .w2 .ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.launch .w2 .ev.e2{margin-top:1cqw;border-left-color:#af52de}
+.launch .w2:has(.e2) .dn{font-size:8cqw;margin-top:0}   /* 일정이 두 개면 날짜 숫자를 줄여 둘 다 들어가게 */
 .launch .w2 .ev small{display:block;white-space:nowrap;color:#8e8e93;font-weight:500;font-size:2.8cqw;margin-top:.4cqw}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:5cqw;margin:5.5cqw 7cqw 0}
 .ap{display:grid;justify-items:center;gap:1.3cqw;color:#fff;font:inherit;-webkit-tap-highlight-color:transparent}
@@ -223,7 +225,7 @@ svg{width:22px;height:22px;flex:none}
 /* main hand-off */
 .main{position:fixed;inset:0;z-index:35;background:#0f0f0f;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .6s}
 .main.on{opacity:1;pointer-events:auto}
-body:has(.main.on) .hud .brand,body:has(.main.on) #skip{visibility:hidden}
+body:has(.main.on) .hud .brand,body:has(.main.on) #skip,body:has(.main.on) #sndbtn{visibility:hidden}
 .mh{display:flex;align-items:center;gap:14px;padding:12px max(2vw,14px)}
 .mh .s{flex:1;max-width:520px;margin-inline:auto;height:38px;border-radius:99px;border:1px solid #333;background:#121212}
 .mb{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;gap:14px}
@@ -231,13 +233,16 @@ body:has(.main.on) .hud .brand,body:has(.main.on) #skip{visibility:hidden}
 .mb p{margin:0;color:#aaa;font-size:14px}
 .drop{width:min(620px,88vw);border:1.5px dashed #555;border-radius:16px;padding:34px 16px;color:#ddd}
 .note{max-width:620px;background:#1d2a1f;border:1px solid #2f5a37;border-radius:12px;padding:10px 14px;font-size:14px;color:#cfe9d4}
-@media(max-width:600px){.steps{display:none}.hud .brand{margin-right:auto}.cta{flex-direction:column;border-radius:20px;padding:12px;width:92vw}.cta p{text-align:center}.memo{display:none}}
+@media(max-width:600px){.steps{display:none}.hud .brand{margin-right:auto}.cta{flex-direction:column;border-radius:20px;padding:12px;width:92vw}.cta p{text-align:center}.memo{display:none}
+  /* 좁은 화면: 안내 문구가 오른쪽 스피커 버튼과 겹치거나 잘리지 않게 두 줄까지 허용, 폰(top 92px) 위에 들어가게 */
+  #tip{top:46px;max-width:calc(100vw - 104px);white-space:normal;text-align:center;font-size:12.5px;line-height:1.3;border-radius:14px;word-break:keep-all;text-wrap:balance}
+  body .nudge{top:92px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
 .ytlogo{display:flex;align-items:center;gap:3px;font:700 19px/1 var(--pf);letter-spacing:-1px;margin-right:auto}
-.ytlogo i,.ytmark{display:inline-grid;place-items:center;width:28px;height:20px;border-radius:6px;background:#2fb344;margin-right:2px}
-.ytlogo i::after,.ytmark::after{content:"";border:5px solid transparent;border-right:8px solid #fff;margin-right:6px}
+.ytlogo i,.ytmark{display:inline-grid;place-items:center;width:28px;height:20px;border-radius:28%/36%;background:#f00;margin-right:2px}
+.ytlogo i::after,.ytmark::after{content:"";width:30%;height:47%;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);margin-left:5%}
 .ytlogo sup{font:400 9px var(--pf);letter-spacing:0;color:#aaa;align-self:flex-start;margin-left:1px}
-.ytmark.big{width:76px;height:54px;border-radius:15px;animation:pop .6s both}.ytmark.big::after{border-width:13px;border-right-width:21px;margin-right:16px}
+.ytmark.big{width:76px;height:54px;border-radius:28%/36%;animation:pop .6s both}
 .ap.yt>span .ytmark{width:62%;height:44%}
 .top button,.nav button{display:grid;justify-items:center;gap:2px}
 .player iframe,.player>div{width:100%;height:100%;display:block;border:0}
@@ -246,7 +251,7 @@ body:has(.main.on) .hud .brand,body:has(.main.on) #skip{visibility:hidden}
 .sec2{margin:4px 12px 10px;font-size:16px;font-weight:700}
 .srch{display:flex;gap:8px;align-items:center;padding:6px 12px}
 .srch button{font-size:28px;line-height:1;padding:0 6px}
-.srch input{flex:1;height:38px;border-radius:99px;border:0;background:#272727;color:#fff;padding:0 16px;font:15px var(--pf);outline:none}
+.srch input{flex:1;height:38px;border-radius:99px;border:0;background:#272727;color:#fff;padding:0 16px;font:16px var(--pf);outline:none}   /* 16px 미만이면 iPhone Safari가 입력할 때 화면을 확대함 */
 .hint2{color:#aaa;font-size:13px;padding:10px 14px}
 .path .pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 /* phone focus mode + held-phone cleanup */
@@ -264,7 +269,7 @@ body.focus.fside #tip{top:50%;left:16px;transform:translateY(-50%);white-space:n
 <div id="fbg"></div><div id="eye"></div><div id="eyetxt"></div>
 
 <header class="hud">
-  <span class="brand"><span class="logo"></span>도입부 시안</span>
+  <span class="brand"><span class="logo"></span>ebuTuoY</span>
   <nav class="steps" id="steps"></nav>
   <button class="skip" id="focusbtn" aria-pressed="false" hidden>전체 화면으로 보기</button>
   <button class="skip" id="skip">건너뛰기</button>
@@ -318,9 +323,9 @@ body.focus.fside #tip{top:50%;left:16px;transform:translateY(-50%);white-space:n
   <div class="mh"><span class="brand"><span class="logo"></span>ebuTuoY</span><span class="s"></span></div>
   <div class="mb">
     <h2>내 유튜브 홈 화면을 올리면<br>정반대의 유튜브를 보여드립니다</h2>
-    <p>여기서부터 지금 사이트의 업로드 화면으로 그대로 이어집니다.</p>
-    <div class="drop">여기에 캡처를 끌어다 놓거나 눌러서 선택<br><small style="color:#888">시안이라 업로드는 동작하지 않아요</small></div>
-    <div class="note" id="note"></div>
+    <p>체험은 여기까지예요. 이제 진짜 내 피드를 볼 차례예요.</p>
+    <div class="drop">본편에서 내 유튜브 홈 화면 캡처를 올려요<br><small style="color:#888">이 체험 화면에서는 업로드를 받지 않아요</small></div>
+    <div class="note" id="note" hidden></div>
     <button class="pillbtn" id="again" style="background:#272727;color:#fff">처음부터 다시</button>
   </div>
 </section>
@@ -349,6 +354,9 @@ let POOL=[],poolErr=false;
 let CHS={};   // 채널 이름 → [channel_id, 프로필 사진 URL]
 fetch('pool.json').then(r=>r.json()).then(j=>{POOL=j.videos;CHS=j.channels||{}}).catch(()=>{poolErr=true});
 const yt=id=>`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+// 지워졌거나 비공개가 된 영상은 YouTube가 회색 '…' 그림(120×90)을 줌 → 그런 카드는 목록에서 숨김
+document.addEventListener('load',e=>{const im=e.target;if(im.tagName!=='IMG'||!/i\.ytimg\.com/.test(im.src)||im.naturalWidth>120)return;
+  const c=im.closest('.vc,.sc,.clink');if(c)c.style.display='none'},true);
 const fmtV=n=>n>=1e8?`${(n/1e8).toFixed(1)}억회`:n>=1e4?`${Math.round(n/1e4).toLocaleString('ko-KR')}만회`:n>=1e3?`${(n/1e3).toFixed(1)}천회`:`${n}회`;
 const ago=d=>{const days=Math.max(0,Math.round((new Date(2026,11,19)-new Date(d+'T00:00'))/864e5));return days<1?'오늘':days<7?`${days}일 전`:days<30?`${Math.floor(days/7)}주 전`:days<365?`${Math.floor(days/30)}개월 전`:`${Math.floor(days/365)}년 전`};
 
@@ -383,17 +391,29 @@ for(const[x,z,w,h,c]of[[-.8,-6,1.2,1.6,'#e8d7c0'],[.9,-7,1.4,2.4,'#d6c3e0'],[2.6
 for(const[x,z]of[[0,-4.6],[1.8,-5],[-1.6,-5.2],[3.4,-4.8],[5.2,-5.4]]){box(.18,.7,.18,'',x,-1.1,z,S,out('#7a5236'));box(.8,.8,.8,'',x,-.5,z,S,out('#4f9a4a'))}
 const clouds=[];for(const[x,y,z]of[[-1,3.2,-11],[2.5,4,-12],[6,3.4,-11.5],[9,4.4,-12.5]]){const g=new THREE.Group();box(1.6,.4,.5,'',0,0,0,g,out('#fff'));box(.9,.35,.5,'',.2,.35,0,g,out('#fff'));g.position.set(x,y,z);S.add(g);clouds.push(g)}
 box(1.5,.35,2.3,'#8a5a3b',-2.25,0,-1.85);box(1.4,.2,2.2,'#fbfaf6',-2.25,.35,-1.85);
-/* 이불: 사람이 안에 누워 있는 모양(가슴·엉덩이·한쪽 무릎 세움·발끝), 옆과 발치로 늘어진 자락, 가슴께 접힌 끝단 */
-{const C1='#3d6fd1',C2='#4a7be0',C3='#3463c2',soft={edge:false};
-  box(1.5,.1,1.62,C1,-2.25,.53,-1.42,S,soft);                       // 덮은 판
-  box(.06,.3,1.62,C3,-1.47,.33,-1.42,S,soft);box(1.5,.3,.06,C3,-2.25,.33,-.6,S,soft);   // 침대 옆·발치로 늘어진 자락
-  box(.66,.12,.72,C2,-2.2,.63,-1.86,S,soft);box(.5,.06,.56,C2,-2.2,.75,-1.86,S,soft);   // 가슴·배
-  box(.62,.11,.38,C1,-2.2,.63,-1.36,S,soft);                        // 엉덩이
-  box(.24,.1,.6,C2,-2.36,.63,-.98,S,soft);box(.22,.06,.16,C2,-2.36,.73,-.78,S,soft);   // 쭉 뻗은 다리·발끝
-  box(.28,.2,.34,C2,-2.04,.63,-1.12,S,soft);box(.22,.08,.22,C2,-2.04,.83,-1.12,S,soft);box(.24,.1,.3,C1,-2.04,.63,-.82,S,soft);   // 세운 무릎
-  box(1.5,.13,.2,'#e9eef8',-2.25,.6,-2.2,S,soft);                    // 접힌 끝단
-  const k=box(.42,.07,.32,C3,-1.72,.63,-2.0,S,soft);k.rotation.y=.35;   // 구겨진 모서리
-}
+/* 이불: 판자를 쌓지 않고 한 장의 부드러운 천으로. 몸(가슴·엉덩이·세운 무릎·발끝) 위로 볼록하게 부풀고,
+   매트리스 옆·발치 모서리에서 둥글게 꺾여 아래로 늘어짐. 머리 쪽 끝은 흰 안감이 접혀 나온 색 */
+{const g=new THREE.PlaneGeometry(2.1,1.64,60,48);g.rotateX(-Math.PI/2);g.translate(0,0,.08);
+  const P=g.attributes.position,col=[],cB=new THREE.Color('#4a7be0'),cD=new THREE.Color('#3d6bc9'),cW=new THREE.Color('#eef2fa');
+  const L=[[-2.2,-1.86,.17,.3,.34],[-2.2,-1.36,.15,.28,.22],[-2.02,-1.08,.24,.12,.15],[-2.38,-1.0,.08,.11,.3],[-2.37,-.8,.09,.09,.07],[-2.02,-.84,.1,.11,.12]];
+  const E=.74,R=.07,top=.6,Y0=[],Y1=[];
+  for(let i=0;i<P.count;i++){const lx=P.getX(i),lz=P.getZ(i),x=-2.25+lx,z=-1.46+lz;
+    const ex=Math.max(0,Math.abs(lx)-E),ez=Math.max(0,lz-E),d=Math.hypot(ex,ez);
+    let lump=0;for(const[a,b,amp,sx,sz]of L)lump+=amp*Math.exp(-(((x-a)/sx)**2)-(((z-b)/sz)**2));
+    const inner=Math.max(0,1-Math.max(Math.abs(lx)/E,Math.max(0,lz)/E)**6);   // 가장자리로 갈수록 부풂이 줄어듦
+    const wr=.012*Math.sin(x*21+z*6)*Math.sin(z*15+x*3);                     // 잔주름
+    let y=top+.05*inner+lump*inner+wr*inner;
+    if(d>0){const a=Math.min(d,R*Math.PI/2)/R;                                // 모서리에서 반지름 R로 둥글게 꺾인 뒤 수직으로
+      const h=R*Math.sin(a),drop=R*(1-Math.cos(a))+Math.max(0,d-R*Math.PI/2);
+      const k=d?h/d:0;P.setX(i,Math.sign(lx)*(E+ex*k));P.setZ(i,lz>E?E+ez*k:lz);y=top+.05*0-drop+.0;}
+    const head=lz<-.6?1:0;if(head)y+=.025;
+    const yn=d>0?y:top+.045*inner+wr*.4*inner+(head?.025:0);Y0.push(y);Y1.push(yn);   // Y1: 일어난 뒤 반듯하게 편 이불
+    P.setY(i,y);const c=head?cW:cB.clone().lerp(cD,Math.min(1,d*3+(.5+.5*Math.sin(x*9+z*4))*.15));col.push(c.r,c.g,c.b)}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide}));
+  m.position.set(-2.25,0,-1.46);m.castShadow=true;m.receiveShadow=true;S.add(m);
+  window.tidyBed=(ms=1400)=>{const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;
+    for(let i=0;i<P.count;i++)P.setY(i,Y0[i]+(Y1[i]-Y0[i])*e);P.needsUpdate=true;g.computeVertexNormals();if(k<1)requestAnimationFrame(f)})()}}
 box(.9,.16,.42,'#fff',-2.25,.55,-2.62);box(.8,.06,.34,'#fff',-2.25,.71,-2.62,S,{edge:false});box(1.5,1,.1,'#8a5a3b',-2.25,0,-3.0);
 box(.6,.55,.5,'#a8744f',-1.15,0,-2.7);box(.5,.18,.03,'#94643f',-1.15,.24,-2.44);
 box(.14,.04,.14,'#333',-.98,.55,-2.86);box(.03,.3,.03,'#333',-.98,.59,-2.86);
@@ -431,13 +451,17 @@ box(.52,1.55,.04,'#d9a066',-.55,.25,2.965);box(.44,1.45,.02,'',-.55,.3,2.94,S,{m
 box(1.3,2.2,.6,'#e6d2b5',.6,0,2.68);box(.02,2.1,.02,'#8a5a3b',.6,.05,2.375);box(1.3,.04,.02,'#8a5a3b',.6,1.95,2.375);
 box(.03,.22,.03,'#6b4a33',.52,.95,2.36);box(.03,.22,.03,'#6b4a33',.68,.95,2.36);box(.3,.3,.3,'#c98f5a',.35,2.2,2.7);box(.36,.2,.28,'#f4a259',.85,2.2,2.72);
 box(.46,.42,.42,'#c9b38f',1.75,0,2.62);box(.4,.12,.36,'#ef7d57',1.75,.42,2.62);box(.2,.08,.3,'#4dabf7',1.65,.52,2.6);
-const calC=document.createElement('canvas');calC.width=200;calC.height=240;{const g=calC.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,200,240);g.fillStyle='#e85d4a';g.fillRect(0,0,200,48);
+const calC=document.createElement('canvas');calC.width=200;calC.height=300;{const g=calC.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,200,300);g.fillStyle='#e85d4a';g.fillRect(0,0,200,48);
   g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('12월',100,35);g.font='16px sans-serif';
+  const MARK={19:'#e85d4a',21:'#ff9f0a',23:'#af52de'};
   for(let d=1;d<=31;d++){const k=d+1,x=18+(k%7)*27.5,y=78+Math.floor(k/7)*32;   // 2026년 12월 1일 = 화요일
-    if(d===19){g.strokeStyle='#e85d4a';g.lineWidth=3;g.beginPath();g.arc(x,y-5,13,0,Math.PI*2);g.stroke()}
-    g.fillStyle=d===19?'#e85d4a':k%7===0?'#e85d4a':'#333';g.fillText(d,x,y)}}
+    if(MARK[d]){g.strokeStyle=MARK[d];g.lineWidth=3;g.beginPath();g.arc(x,y-5,13,0,Math.PI*2);g.stroke()}
+    g.fillStyle=MARK[d]||(k%7===0?'#e85d4a':'#333');g.fillText(d,x,y)}
+  // 아래 메모: 다가오는 일정(손글씨 느낌으로 짧게)
+  g.textAlign='left';g.font='bold 15px sans-serif';
+  [['#ff9f0a','21 AI 응용 시험'],['#af52de','23 9:00 시각화 발표']].forEach(([c,t],n)=>{const y=262+n*24;g.fillStyle=c;g.fillRect(12,y-11,5,14);g.fillStyle='#333';g.fillText(t,23,y)})}
 const calT=new THREE.CanvasTexture(calC);calT.encoding=THREE.sRGBEncoding;
-const cal=new THREE.Mesh(new THREE.PlaneGeometry(.5,.6),new THREE.MeshBasicMaterial({map:calT}));cal.rotation.y=Math.PI;cal.position.set(1.95,1.65,2.975);S.add(cal);
+const cal=new THREE.Mesh(new THREE.PlaneGeometry(.5,.75),new THREE.MeshBasicMaterial({map:calT}));cal.rotation.y=Math.PI;cal.position.set(1.95,1.6,2.975);S.add(cal);
 // 책상 옆 벽 메모판, 의자에 걸친 후드티, 머그컵, 가방, 침대 위 곰 인형, 슬리퍼
 box(.03,.55,.62,'#c98f5a',2.985,1.15,.15);[['#ffe14a',-.05,.15],['#ff9fb2',.2,.08],['#63e6be',.08,-.15],['#4dabf7',.3,-.12]].forEach(([c,y,z])=>box(.02,.12,.12,c,2.965,1.3+y,.15+z,S,flat));
 box(.1,.4,.5,'#9b6bd6',1.55,.68,-1.45);
@@ -487,7 +511,7 @@ setTime(0);
 /* ---------- camera + eyes ---------- */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const UPL=V(0,1,-.1).normalize(),UP=V(0,1,0);
-const POSE={lie:[V(-2.3,.84,-2.4),V(.5,1.2,-3)],sit:[V(-1.95,1.3,-1.05),V(.35,.95,-2.25)],toPhone:[V(-1.6,1.15,-2.0),V(-1.22,.56,-2.62)],hold:[V(-1.75,1.28,-1.45),V(.7,1.55,-3)]};
+const POSE={lie:[V(-2.3,.84,-2.4),V(.5,1.2,-3)],sit:[V(-1.95,1.3,-1.05),V(.35,.95,-2.25)],toPhone:[V(-1.6,1.15,-2.0),V(-1.22,.56,-2.62)],hold:[V(-1.75,1.28,-1.45),V(.7,1.55,-3)]};POSE.sitP=[POSE.sit[0],V(-.75,.72,-2.75)];
 const look=POSE.lie[1].clone();cam.position.copy(POSE.lie[0]);cam.up.copy(UPL);
 function tweenCam([p,t],ms,arc=0,up){const p0=cam.position.clone(),t0=look.clone(),u0=cam.up.clone();return anim(ms,k=>{const e=ease(k);cam.position.lerpVectors(p0,p,e);cam.position.y+=Math.sin(e*Math.PI)*arc;look.lerpVectors(t0,t,e);if(up)cam.up.lerpVectors(u0,up,e).normalize()})}
 const eyeEl=$('#eye');let eo=0;
@@ -502,7 +526,7 @@ eye(0);
 const STEPS=['기상','폰 집기','고르기','결과','본편'];
 const setStep=i=>$('#steps').innerHTML=STEPS.map((s,j)=>`<span class="${j<i?'done':j===i?'on':''}">${s}</span>`).join('');
 setStep(0);
-const tip=t=>$('#tip').textContent=t||'';
+const tip=t=>$('#tip').textContent=state==='skip'?'':t||'';   // 건너뛴 뒤에 끝나는 연출·채팅이 마지막 화면 위에 안내를 띄우지 않게
 let state='start',ringing=true,ctaFn=null;
 /* phone sizing: fit the 390x844 design screen (+bezel = 410x864) into the viewport */
 const holdEl=$('#hold'),phoneEl=holdEl.querySelector('.phone'),fbtn=$('#focusbtn');let focus=false;
@@ -535,48 +559,54 @@ async function snooze(){
   if(snoozes>=MAXS)$('#go').focus({preventScroll:true})}
 $('#snooze').onclick=snooze;
 addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#intro')&&!e.target.closest('button')&&!$('#intro').classList.contains('snoozing')){e.preventDefault();$('#go').click()}});
-/* 알람음: 직접 합성한 반복 알람(외부 음원 없음). '확인하기'를 누르면 울리고 폰을 집으면 멈춤 */
-const ALARM=(()=>{let ac=null,tm=null,out=null;
+/* 알람음: assets/alarm.mp3(아이폰 '레이더')를 끊김 없이 반복. 파일을 못 읽으면 합성음으로 대신.
+   start(true)는 눈 감고 있을 때처럼 먹먹하고 작게(저역 통과 필터), clear()는 눈을 뜨면서 2초 동안 선명하게 */
+const ALARM=(()=>{let ac=null,tm=null,out=null,flt=null,src=null,buf=null,muf=false;
   const on=()=>{try{return localStorage.getItem('ix:snd')!=='0'}catch(e){return true}};
+  const ctx=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+  fetch('assets/alarm.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Promise((ok,no)=>ctx().decodeAudioData(b,ok,no))).then(b=>{buf=b||null}).catch(()=>{});
   function note(f,t,d=.32,v=.16){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*4;
     const g2=ac.createGain();g2.gain.value=.12;o2.connect(g2).connect(g);o.connect(g);g.connect(out);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);
     [o,o2].forEach(x=>{x.start(t);x.stop(t+d+.05)})}
-  function bar(){const t=ac.currentTime+.03,N=[783.99,987.77,1174.66,987.77];   // 솔-시-레-시, 두 번 반복 후 쉼
-    for(let r=0;r<2;r++)N.forEach((f,i)=>note(f,t+r*.62+i*.13));}
-  // assets/alarm.mp3(또는 .m4a)가 있으면 그 소리를 반복 재생하고, 없으면 아래 합성음
-  let file=null;
-  function tryFile(list){if(!list.length){file=null;synth();return}const a=new Audio(list[0]);a.loop=true;a.volume=.8;
-    a.onerror=()=>{if(file===a)tryFile(list.slice(1))};file=a;a.play().catch(()=>{if(file===a&&a.error)tryFile(list.slice(1))})}
-  function synth(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-      out=ac.createGain();out.gain.value=1;out.connect(ac.destination);bar();tm=setInterval(bar,1900)}catch(e){}}
-  return {start(){if(tm||file||!on())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}tryFile(['assets/alarm.mp3','assets/alarm.m4a'])},
-    stop(){if(file){const a=file;file=null;a.onerror=null;let v=a.volume;const f=setInterval(()=>{v-=.1;if(v<=0){clearInterval(f);a.pause()}else a.volume=v},40)}
-      if(!tm)return;clearInterval(tm);tm=null;try{const g=out;g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>g.disconnect(),600)}catch(e){}}}})();
+  function bar(){const t=ac.currentTime+.03,N=[783.99,987.77,1174.66,987.77];for(let r=0;r<2;r++)N.forEach((f,i)=>note(f,t+r*.62+i*.13))}
+  const running=()=>!!(src||tm);
+  return {
+    start(m=false){if(running()){if(!m)this.clear();return}if(!on())return;muf=m;
+      try{ctx();ac.resume();out=ac.createGain();flt=ac.createBiquadFilter();flt.type='lowpass';flt.Q.value=.7;
+        out.gain.value=m?.3:1;flt.frequency.value=m?550:18000;out.connect(flt).connect(ac.destination);
+        if(buf){src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(out);src.start()}else{bar();tm=setInterval(bar,1900)}}catch(e){}},
+    clear(){muf=false;if(!running()){this.start();return}try{const t=ac.currentTime;out.gain.cancelScheduledValues(t);flt.frequency.cancelScheduledValues(t);
+      out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(1,t+2);flt.frequency.setValueAtTime(flt.frequency.value,t);flt.frequency.exponentialRampToValueAtTime(18000,t+2)}catch(e){}},
+    stop(){if(!running())return;clearInterval(tm);tm=null;const s=src,g=out;src=null;
+      try{g.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>{try{s&&s.stop()}catch(e){}g.disconnect()},500)}catch(e){}}}})();
+const faint=()=>{if($('#intro')&&state!=='skip'&&sndOn())ALARM.start(true)};
+if(navigator.userActivation?.hasBeenActive)setTimeout(faint,300);['pointerdown','keydown'].forEach(n=>addEventListener(n,faint,{capture:true}));
 /* 소리 끄기/켜기 (건너뛰기 아래): 알람·단톡 알림음 모두. 설정은 이 브라우저에 기억 */
 const sndOn=()=>{try{return localStorage.getItem('ix:snd')!=='0'}catch(e){return true}};
-const sndBtn=$('#sndbtn');const sndLabel=()=>{const on=sndOn(),t=on?'소리 끄기':'소리 켜기';sndBtn.setAttribute('aria-label',t);sndBtn.title=t;sndBtn.setAttribute('aria-pressed',String(!on))};sndLabel();
+const sndBtn=$('#sndbtn');{const al=()=>{const r=$('#skip')?.getBoundingClientRect();if(!r||!r.width)return;sndBtn.style.top=(r.bottom+8)+'px';sndBtn.style.right=(innerWidth-r.right+(r.width-34)/2)+'px'};al();addEventListener('resize',al);document.fonts?.ready.then(al)}   // 소리 버튼을 건너뛰기 버튼 바로 아래 가운데에
+const sndLabel=()=>{const on=sndOn(),t=on?'소리 끄기':'소리 켜기';sndBtn.setAttribute('aria-label',t);sndBtn.title=t;sndBtn.setAttribute('aria-pressed',String(!on))};sndLabel();
 sndBtn.onclick=()=>{const on=!sndOn();try{localStorage.setItem('ix:snd',on?'1':'0')}catch(e){}if(window.CHAT?.snd)CHAT.snd.on=on;
-  if(!on)ALARM.stop();else if(ringing&&(state==='lie'||state==='sit'))ALARM.start();sndLabel()};
+  if(!on)ALARM.stop();else if($('#intro'))ALARM.start(true);else if(ringing&&(state==='lie'||state==='sit'))ALARM.start();sndLabel()};
 $('#go').onclick=async()=>{
   const it=$('#intro');if(!it||it.classList.contains('snoozing'))return;
-  ALARM.start();
+  ALARM.clear();   // 희미하던 알람이 눈을 뜨면서 선명해짐
   wakeM=mins;it.remove();state='lie';
   await eyeTo(.35,900);await eyeTo(.08,260);await eyeTo(.7,800);await eyeTo(.25,180);await eyeTo(1,1000);
-  cta(`폰 알람이 울려요 · ${matchMedia('(pointer:fine)').matches?'마우스를 누른 채 끌면':'화면을 끌면'} 방을 둘러볼 수 있어요`,'일어나기',wake)};
+  if(state==='lie')cta(`알람이 울려요 · ${matchMedia('(pointer:fine)').matches?'드래그해서':'화면을 밀어서'} 방을 둘러보세요`,'일어나기',wake)};
 async function wake(){
-  cta();state='move';await tweenCam(POSE.sit,RM?100:1900,.22,UP);
-  state='sit';setStep(1);cta('울리는 폰을 직접 눌러도 돼요','폰 집기',grab)}
+  if(state!=='lie')return;cta();state='move';await tweenCam(innerWidth<innerHeight?POSE.sitP:POSE.sit,RM?100:1900,.22,UP);   // 세로 화면에서는 침대 옆 폰이 보이게
+  if(state==='skip')return;window.tidyBed?.();state='sit';setStep(1);cta('울리는 폰을 직접 눌러도 돼요','폰 집기',grab)}
 async function grab(){
   if(state!=='sit')return;state='move';cta();ringing=false;phone.rotation.z=0;
   await tweenCam(POSE.toPhone,800);
   cam.updateMatrixWorld();cam.attach(phone);
   const p0=phone.position.clone(),q0=phone.quaternion.clone(),q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));
   await Promise.all([anim(700,k=>{const e=ease(k);phone.position.lerpVectors(p0,V(0,-.06,-.26),e);phone.quaternion.copy(q0).slerp(q1,e)}),tweenCam(POSE.hold,800)]);
-  phone.visible=false;cv.style.filter='blur(2.5px) brightness(.78)';
+  if(state==='skip')return;phone.visible=false;cv.style.filter='blur(2.5px) brightness(.78)';
   if(innerWidth<600&&!focus)setFocus(true);document.body.classList.add('held');fbtn.hidden=false;
   renderLauncher();$('#hold').classList.add('on');state='phone';setStep(2);await phoneLock();window.CHAT?CHAT.start():tipYT()}
-const tipYT=()=>tip('ebuTuoY 앱을 눌러 열어 보세요');
+const tipYT=()=>tip('YouTube 앱을 눌러 열어 보세요');
 /* 폰을 집으면: ① 알람 화면에서 '중단'을 직접 누름 → ② 잠금화면(밤새 쌓인 단톡 알림) → ③ 위로 쓸어 올리면 잠금 해제 → 단톡방 */
 {const st=document.createElement('style');st.textContent=`
 .lockx{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;padding:44px 16px 0;color:#fff;touch-action:none;
@@ -594,7 +624,10 @@ const tipYT=()=>tip('ebuTuoY 앱을 눌러 열어 보세요');
 .lockx .nc p{margin:1px 0 0;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lockx .nc em{display:block;font-style:normal;font-size:12px;opacity:.75}
 .lockx .more{font-size:13px;opacity:.8;text-align:center}
 .lockx .up{margin-bottom:12px;font-size:14px;opacity:.85;display:flex;flex-direction:column;align-items:center;gap:2px;animation:lku 1.6s ease-in-out infinite}
-@keyframes lku{50%{transform:translateY(-7px)}}`;document.head.appendChild(st)}
+@keyframes lku{50%{transform:translateY(-7px)}}
+.lockx .up svg{width:22px;height:10px}
+.lockx .up{margin-bottom:24px}   /* 홈 바(아래 7px)와 글자가 붙지 않게 */
+.screen:has(.lockx) #pt{visibility:hidden}   /* 실제 잠금화면처럼 위 상태 막대에는 시계를 두 번 보이지 않음 */`;document.head.appendChild(st)}
 function phoneLock(){return new Promise(done=>{
   const sc=$('.screen');const lt=sc.classList.contains('lt');sc.classList.remove('lt');
   const el=document.createElement('div');el.className='lockx';sc.insertBefore(el,sc.querySelector('.homebar'));
@@ -605,7 +638,8 @@ function phoneLock(){return new Promise(done=>{
     <div class="al"><b>알람</b><small>토요일 아침</small><button class="snz" type="button">다시 알림</button><button class="stop" type="button">중단</button></div>`;
   tip('폰에서 알람을 꺼 보세요');
   const snz=el.querySelector('.snz');snz.onclick=()=>{snz.textContent='오늘은 다시 알림 없이 일어나 볼까요?';snz.disabled=true};
-  el.querySelector('.stop').onclick=()=>{ALARM.stop();lock()};
+  const shown=Date.now();   // '폰 집기'와 같은 자리라 한 번 탭이 두 번 눌린 것처럼 넘어가지 않게 잠깐 막음
+  el.querySelector('.stop').onclick=()=>{if(Date.now()-shown<800)return;ALARM.stop();lock()};
   // ② 잠금화면 → ③ 위로 쓸어 올리기
   function lock(){
     const ms=(window.CHAT?.received?.()||[]).slice().reverse(),room=window.CHAT?.ROOM||'단톡방';
@@ -614,7 +648,7 @@ function phoneLock(){return new Promise(done=>{
     el.innerHTML=`<div class="ld">${date}</div><div class="lt">${hm(mins)}</div>
       <div class="nl">${ms.slice(0,3).map(m=>`<button class="nc" type="button">${fav(m.w)}<div><b>${nm(m.w)}</b><small>${ago(m.at)}</small><em>${room}</em><p></p></div></button>`).join('')}
       ${ms.length>3?`<div class="more">${room} 알림 ${ms.length-3}개 더</div>`:''}</div>
-      <div class="up"><span>⌃</span>위로 쓸어 올려서 열기</div>`;
+      <div class="up"><svg viewBox="0 0 22 10" aria-hidden="true"><path d="M2 8l9-6 9 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>위로 쓸어 올려서 열기</div>`;
     el.querySelectorAll('.nc p').forEach((p,i)=>p.textContent=ms[i].t);   // 대사는 글자로만 넣음
     tip('화면을 위로 쓸어 올려 보세요');
     let y0=null,dy=0,k=1,t0=null;const born=Date.now();
@@ -633,7 +667,7 @@ let picks=[],weights={},seen=new Set(),cur=null,list=[],feedList=[],searchList=[
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 50% 42%)`};
 const av=(ch,sm)=>{const u=(CHS[ch]||[])[1];return `<span class="av${sm?' sm':''}" style="--c:${hue(ch)}">${E((ch.trim()[0]||'?').toUpperCase())}${u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`};
 const card=(v,i,src)=>`<button class="vc" data-i="${i}" data-src="${src}"><div class="tn"><img src="${yt(v.id)}" alt="" loading="lazy"></div><div class="vm">${av(v.ch)}<div><b>${E(v.t)}</b><small>${E(v.ch)} · 조회수 ${fmtV(v.v)} · ${ago(v.d)}</small></div>${ic('more')}</div></button>`;
-const YTL=`<span class="ytlogo"><i></i>ebuTuoY</span>`;
+const YTL=`<span class="ytlogo"><i></i>YouTube</span>`;   // 도입부는 뒤집히기 전, 평범한 영상 앱
 const NAV=`<div class="nav"><button data-nav="home">${ic('home')}홈</button><div>${ic('shorts')}숏폼</div><div class="plus">${ic('plus')}</div><div>${ic('subs')}구독</div><div>${ic('you')}나</div></div>`;
 const TOP=`<div class="top">${YTL}${ic('cast')}<span class="bell">${ic('bell')}</span><button data-nav="search" aria-label="검색">${ic('search')}</button></div>`;
 const longs=()=>POOL.filter(v=>v.f!=='shorts'&&!seen.has(v.id));
@@ -661,11 +695,11 @@ const ICONS={
   music:SV(`${LG('gmu','#ff6f86','#f5283f')}<rect width="60" height="60" fill="url(#gmu)"/><path d="M25 16l18-4v25a5.5 4.5 0 1 1-3-4V19.5l-12 2.7V41a5.5 4.5 0 1 1-3-4z" fill="#fff"/>`)};
 function renderLauncher(){
   const A=(n,k)=>`<div class="ap" data-k="${k}"><span>${ICONS[k]}</span><i class="lab">${n}</i></div>`;
-  const apps=[['캘린더','cal'],['사진','photo'],['카메라','cam'],['시계','clock'],['지도','map'],['날씨','wx'],['메모','note'],['미리 알림','todo'],['메일','mail'],['채팅','chat'],['계산기','calc'],['설정','set'],['파일','file'],['건강','health'],['지갑','wallet'],['ebuTuoY','yt']];
+  const apps=[['캘린더','cal'],['사진','photo'],['카메라','cam'],['시계','clock'],['지도','map'],['날씨','wx'],['메모','note'],['미리 알림','todo'],['메일','mail'],['채팅','chat'],['계산기','calc'],['설정','set'],['파일','file'],['건강','health'],['지갑','wallet'],['YouTube','yt']];
   const sunI=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffd23f"/>${[...Array(8)].map((_,i)=>`<path d="M12 1.5v3" stroke="#ffd23f" stroke-width="2" stroke-linecap="round" transform="rotate(${i*45} 12 12)"/>`).join('')}</svg>`;
   app.innerHTML=`<div class="view launch">
   <div class="wrow"><div class="wg"><div class="wb w1"><span class="city">서울 <svg viewBox="0 0 10 10"><path d="M9 1L1 4.5l3.6.9.9 3.6z" fill="#fff"/></svg></span><span class="deg">-2°</span><span class="wx">${sunI}<span>맑음</span><span>최고:4° 최저:-6°</span></span></div><i class="lab">날씨</i></div>
-  <div class="wg"><div class="wb w2"><span class="dw">토요일</span><span class="dn">19</span><span class="ev">일정 없음<small>주말</small></span></div><i class="lab">캘린더</i></div></div>
+  <div class="wg"><div class="wb w2"><span class="dw">토요일</span><span class="dn">19</span><span class="ev">AI 응용 (생성형 AI) 시험<small>21일 (월)</small></span><span class="ev e2">시각화·웹 개발 발표<small>23일 (수) 오전 9:00</small></span></div><i class="lab">캘린더</i></div></div>
   <div class="grid">${apps.map(([n,k])=>k==='yt'?`<button class="ap yt" id="openyt"><span><i class="ytmark"></i></span><i class="lab">${n}</i></button>`:A(n,k)).join('')}</div>
   <div class="lsec"><div class="dots"><i></i><i></i></div><div class="pill"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>검색</div>
   <div class="dock">${A('','phone')}${A('','web')}${A('','msg')}${A('','music')}</div></div></div>`;
@@ -728,8 +762,33 @@ function renderWatch(){
   <div class="chrow">${av(cur.ch)}<b>${E(cur.ch)}</b><span class="sub">구독</span></div>
   <div class="acts"><span>${ic('like')}좋아요<i></i>${ic('dislike')}</span><span>${ic('share')}공유</span><span>${ic('dl')}오프라인 저장</span><span>${ic('save')}저장</span></div>
   <p class="sec2">다음 동영상</p>${list.map((v,i)=>card(v,i,'n')).join('')}</div></div>`;
-  mountPlayer(cur.id);
+  mountPlayer(cur.id);scrollHint();
   tip(`다음 영상을 골라 보세요 · 아래로 내리면 더 있어요 (선택 ${picks.length}/${MAXP})`)}
+/* A안: 2~4번째 선택은 깜빡임 없이 바로 다음 영상으로. 시간은 폰 안에서 흐름(상태바 시계가 돌아가고 배터리가 줄고 "+2시간 50분" 칩).
+   마지막(5번째)만 눈을 감았다 뜨는 passTime으로 크게 보여 줌 */
+{const st=document.createElement('style');st.textContent=`
+.tchip{position:absolute;z-index:11;left:50%;top:52px;transform:translate(-50%,-12px);opacity:0;transition:.35s cubic-bezier(.2,.9,.3,1.2);
+  background:#1c1c1ee6;color:#fff;border-radius:16px;padding:8px 14px;text-align:center;font:700 17px/1.25 var(--pf);box-shadow:0 8px 24px #0005;white-space:nowrap;pointer-events:none}
+.tchip small{display:block;font-weight:500;font-size:12.5px;color:#c7c7cc}.tchip.on{transform:translate(-50%,0);opacity:1}
+.shint{position:absolute;z-index:11;left:50%;bottom:44px;transform:translate(-50%,10px);opacity:0;transition:.35s;pointer-events:none;
+  background:#1c1c1ee6;color:#fff;border-radius:99px;padding:9px 16px;font:600 14px var(--pf);white-space:nowrap;box-shadow:0 8px 24px #0005}
+.shint.on{transform:translate(-50%,0);opacity:1}.shint i{display:inline-block;font-style:normal;margin-right:6px;animation:shb 1.1s ease-in-out infinite}
+@keyframes shb{50%{transform:translateY(3px)}}`;document.head.appendChild(st)}
+const dur=a=>{const h=Math.floor(a/60),m=a%60;return `${h?h+'시간 ':''}${m||!h?m+'분':''}`.trim()};
+async function phoneTime(){
+  let add=0;if(window.DAY)add=DAY.skip(picks.length,mins);else add=rnd(25,45);
+  const sc=$('.screen'),c=document.createElement('div');c.className='tchip';
+  c.innerHTML=`+${dur(add)}${window.DAY&&DAY.sub(add)?`<small>${DAY.sub(add)}</small>`:''}`;sc.appendChild(c);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on')));
+  setBat(Math.max(5,bat-rnd(9,16)));const m0=mins;await anim(1600,k=>setTime(m0+add*ease(k)));
+  setTimeout(()=>{c.classList.remove('on');setTimeout(()=>c.remove(),400)},1600)}
+let hintT=0;
+function scrollHint(){clearTimeout(hintT);$('.shint')?.remove();
+  const wf=$('#app .wf');if(!wf)return;
+  hintT=setTimeout(()=>{if(!wf.isConnected||wf.scrollTop>40||busy)return;
+    const h=document.createElement('div');h.className='shint';h.innerHTML='<i>↓</i>아래로 내려서 다음 영상을 골라 보세요';$('.screen').appendChild(h);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('on')));
+    const off=()=>{h.classList.remove('on');setTimeout(()=>h.remove(),400)};wf.addEventListener('scroll',()=>{if(wf.scrollTop>40)off()},{passive:true});setTimeout(off,6000)},3500)}
 async function passTime(n,during){
   let add=0;if(window.DAY)add=DAY.skip(picks.length,mins);else for(let i=0;i<n;i++)add+=rnd(12,24);
   try{player&&player.pauseVideo()}catch(e){}
@@ -746,9 +805,10 @@ async function pickVideo(v,src){
   if(busy||!v)return;if(picks.length>=MAXP){showResult();return}busy=true;const first=!picks.length;
   picks.push({id:v.id,ch:v.ch,tp:v.tp,t:v.t,at:T0+mins,similar:!first&&(weights[v.tp]||0)>0,src});seen.add(v.id);
   for(const k in weights)weights[k]*=.6;weights[v.tp]=(weights[v.tp]||0)+1;
+  clearTimeout(hintT);$('.shint')?.remove();
   if(picks.length===MAXP){await passTime(2,stopPlayer);showResult();busy=false;window.CHAT?.onPick(v,src,picks);return}
   cur=v;list=genNext();
-  if(first)renderWatch();else await passTime(1,renderWatch);
+  if(first)renderWatch();else{renderWatch();await phoneTime()}
   busy=false;window.CHAT?.onPick(v,src,picks)}
 function showResult(){
   setStep(3);tip('');
@@ -757,7 +817,7 @@ function showResult(){
   const used=window.ST?ST.total():mins-wakeM,h=Math.floor(used/60),m=Math.round(used%60);
   const msg=sim>=3?'추천 목록 위쪽의 인기 영상을 거의 그대로 따라갔어요. 다른 주제는 목록 맨 아래, 조회수 낮은 칸에 있었어요.':'다른 주제를 골랐네요. 그러자 다음 추천과 홈 피드도 그쪽으로 따라왔어요. 알고리즘은 내가 고른 걸 키워 줄 뿐이에요.';
   const sheet=document.createElement('div');sheet.className='sheet';
-  sheet.innerHTML=`<div class="grab"></div><h3>오늘 스크린 타임 · 12월 19일 토요일</h3><h2>다음 영상 ${MAXP-1}번 중<br><b>${sim}번</b> 같은 주제를 골랐어요</h2>
+  sheet.innerHTML=`<div class="grab"></div><h3>오늘 스크린 타임 · 12월 19일 토요일</h3><h2>오늘 본 영상 ${MAXP}개 중<br><b>${Math.max(...Object.values(cnt))}개</b>가 같은 주제였어요</h2>
   <div class="box"><div class="stime">${h?h+'시간 ':''}${m}분<small>${fmt(wakeM)}에 깨서 ${fmt(mins)}까지</small></div>
   <div class="sbar">${Object.entries(cnt).map(([k,n])=>`<i style="flex:${n};background:${TOPIC[k][1]}"></i>`).join('')}</div>
   <div class="legend">${Object.entries(cnt).map(([k,n])=>`<span style="--a:${TOPIC[k][1]}">${TOPIC[k][0]} ${n}편</span>`).join('')}</div></div>
@@ -770,7 +830,8 @@ async function goMain(){
   setStep(4);cta();tip('');stopPlayer();const h=$('#hold');
   if(h.classList.contains('on')){h.classList.add('dive');await wait(700)}
   if(EBT_MAIN)return handoff();
-  $('#note').textContent=picks.length===MAXP?`시안: 체험 편향 지수 ${bias}는 본편 결과 화면에서 "체험 ${bias} vs 실제 피드"로 다시 보여 줄 수 있어요.`:'시안: 체험을 건너뛰면 바로 이 화면으로 옵니다.';
+  const note=$('#note');note.hidden=picks.length!==MAXP;   // 건너뛰었으면 비교할 점수가 없으니 숨김
+  note.textContent=`내 체험 편향 지수는 ${bias}예요. ${window.COLLECT?.state==='on'?'발표 화면에서 다른 사람들과 비교해 볼게요.':'본편에서 실제 내 피드와 비교해 볼 수 있어요.'}`;
   $('#main').classList.add('on');fbtn.hidden=true;document.body.classList.remove('held');if(focus)setFocus(false)}
 /* 본편 연결(선택): head에 meta name=ebt-main content=../index.html#upload 또는 window.EBT_MAIN이 있을 때만.
    dive 연출 뒤 localStorage 'ebutuoy.intro'에 결과를 저장하고 본편 업로드 화면으로 이동. 없으면 위의 시안 화면(#main)을 그대로 띄운다. */
@@ -783,7 +844,7 @@ function handoff(){
   try{localStorage.setItem('ebutuoy.intro',JSON.stringify(rec))}catch(e){}
   location.href=EBT_MAIN}
 if(EBT_MAIN)addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // 뒤로 가기로 돌아오면 dive 상태 대신 처음부터
-$('#skip').onclick=()=>{ALARM.stop();document.querySelector('.lockx')?.remove();$('#intro')?.remove();eye(1);goMain()};
+$('#skip').onclick=()=>{state='skip';ringing=false;hideNudge();ALARM.stop();document.querySelector('.lockx')?.remove();$('#intro')?.remove();eye(1);goMain()};
 window.IX={T0,get mins(){return mins},get wakeM(){return wakeM},setTime,get POOL(){return POOL},TOPIC,thumb:yt,get picks(){return picks},MAXP,get busy(){return busy},
   pick:(v,s)=>pickVideo(v,s),tip,tipYT,pause:()=>{try{player&&document.contains(player.getIframe())&&player.pauseVideo()}catch(e){}},
   home:()=>{if(busy||!$('#hold').classList.contains('on'))return;stopPlayer();renderLauncher();tipYT()},
@@ -818,7 +879,7 @@ const hideNudge=()=>{nudge.classList.remove('on');clearTimeout(nudgeTm)};
 function lookedAround(){if(!lookT)lookT=Date.now()}
 setInterval(()=>{if(!canLook()){hideNudge();lookT=0;return}
   if(lookT&&Date.now()-lookT>1500&&Date.now()-nudgeAt>8000){lookT=0;nudgeAt=Date.now();
-    nudge.innerHTML=`<i>📱</i><span>휴대폰을 집어 보세요<small>${state==='lie'?'알람이 계속 울리고 있어요 · 눌러서 일어나기':'침대 옆 탁자 위에서 울리고 있어요 · 눌러서 집기'}</small></span>`;
+    nudge.innerHTML=`<i><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#1c1c1e" stroke-width="2"/><path d="M10.5 18h3" stroke="#1c1c1e" stroke-width="2" stroke-linecap="round"/></svg></i><span>휴대폰을 집어 보세요<small>${state==='lie'?'알람이 계속 울리고 있어요 · 눌러서 일어나기':'침대 옆 탁자 위에서 울리고 있어요 · 눌러서 집기'}</small></span>`;
     nudge.classList.add('on');clearTimeout(nudgeTm);nudgeTm=setTimeout(hideNudge,4500)}},300);
 nudge.onclick=()=>{hideNudge();if(state==='lie')wake();else if(state==='sit')grab()};
 const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
