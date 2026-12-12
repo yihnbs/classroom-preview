@@ -491,16 +491,35 @@ async function snooze(){
   if(snoozes>=MAXS)$('#go').focus({preventScroll:true})}
 $('#snooze').onclick=snooze;
 addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#intro')&&!e.target.closest('button')&&!$('#intro').classList.contains('snoozing')){e.preventDefault();$('#go').click()}});
+/* 알람음: 직접 합성한 반복 알람(외부 음원 없음). '확인하기'를 누르면 울리고 폰을 집으면 멈춤 */
+const ALARM=(()=>{let ac=null,tm=null,out=null;
+  const on=()=>{try{return localStorage.getItem('ix:snd')!=='0'}catch(e){return true}};
+  function note(f,t,d=.32,v=.16){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*4;
+    const g2=ac.createGain();g2.gain.value=.12;o2.connect(g2).connect(g);o.connect(g);g.connect(out);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);
+    [o,o2].forEach(x=>{x.start(t);x.stop(t+d+.05)})}
+  function bar(){const t=ac.currentTime+.03,N=[783.99,987.77,1174.66,987.77];   // 솔-시-레-시, 두 번 반복 후 쉼
+    for(let r=0;r<2;r++)N.forEach((f,i)=>note(f,t+r*.62+i*.13));}
+  // assets/alarm.mp3(또는 .m4a)가 있으면 그 소리를 반복 재생하고, 없으면 아래 합성음
+  let file=null;
+  function tryFile(list){if(!list.length){file=null;synth();return}const a=new Audio(list[0]);a.loop=true;a.volume=.8;
+    a.onerror=()=>{if(file===a)tryFile(list.slice(1))};file=a;a.play().catch(()=>{if(file===a&&a.error)tryFile(list.slice(1))})}
+  function synth(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+      out=ac.createGain();out.gain.value=1;out.connect(ac.destination);bar();tm=setInterval(bar,1900)}catch(e){}}
+  return {start(){if(tm||file||!on())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}tryFile(['assets/alarm.mp3','assets/alarm.m4a'])},
+    stop(){if(file){const a=file;file=null;a.onerror=null;let v=a.volume;const f=setInterval(()=>{v-=.1;if(v<=0){clearInterval(f);a.pause()}else a.volume=v},40)}
+      if(!tm)return;clearInterval(tm);tm=null;try{const g=out;g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>g.disconnect(),600)}catch(e){}}}})();
 $('#go').onclick=async()=>{
   const it=$('#intro');if(!it||it.classList.contains('snoozing'))return;
+  ALARM.start();
   wakeM=mins;it.remove();state='lie';
   await eyeTo(.35,900);await eyeTo(.08,260);await eyeTo(.7,800);await eyeTo(.25,180);await eyeTo(1,1000);
-  cta('단톡방 알림이 계속 울려요','일어나기',wake)};
+  cta('폰 알람이 울려요 · 화면을 끌어서 방을 둘러볼 수 있어요','일어나기',wake)};
 async function wake(){
   cta();state='move';await tweenCam(POSE.sit,RM?100:1900,.22,UP);
   state='sit';setStep(1);cta('울리는 폰을 직접 눌러도 돼요','폰 집기',grab)}
 async function grab(){
-  if(state!=='sit')return;state='move';cta();ringing=false;phone.rotation.z=0;
+  if(state!=='sit')return;state='move';cta();ringing=false;phone.rotation.z=0;ALARM.stop();
   await tweenCam(POSE.toPhone,800);
   cam.updateMatrixWorld();cam.attach(phone);
   const p0=phone.position.clone(),q0=phone.quaternion.clone(),q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));
@@ -678,15 +697,26 @@ $('#again').onclick=()=>location.reload();
 /* ---------- pointer + loop ---------- */
 const ray=new THREE.Raycaster(),pv=new THREE.Vector2();let mx=0,my=0;
 const hitPhone=e=>{pv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1));ray.setFromCamera(pv,cam);return ray.intersectObject(phone,true).length>0};
-cv.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;cv.style.cursor=state==='sit'&&hitPhone(e)?'pointer':''});
-cv.addEventListener('click',e=>{if(state==='sit'&&hitPhone(e))grab()});
+/* 둘러보기: 누운 채·앉은 채로 화면을 끌면(마우스·터치) 고개를 돌림. 좌우 ±100°, 위아래 -35°~+45° */
+let yaw=0,pitch=0,drag=null,moved=0;const canLook=()=>state==='sit'||state==='lie';
+cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{if(!canLook())return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};moved=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
+  if(drag&&e.pointerId===drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+    const k=2.6/Math.max(innerWidth,600);yaw=Math.max(-1.75,Math.min(1.75,yaw-dx*k));pitch=Math.max(-.6,Math.min(.78,pitch+dy*k))}
+  cv.style.cursor=drag?'grabbing':state==='sit'&&hitPhone(e)?'pointer':canLook()?'grab':''});
+const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('click',e=>{if(moved>8)return;if(state==='sit'&&hitPhone(e))grab()});
 const clock=new THREE.Clock(),L=new THREE.Vector3();
 function loop(){
   const t=clock.getElapsedTime();
   if(ringing){const on=Math.sin(t*3)>0;scrM.emissiveIntensity=on?.7+.6*Math.abs(Math.sin(t*8)):.35;phoneLight.intensity=on?.5:.1;phone.rotation.z=on&&!RM?Math.sin(t*70)*.04:0}else phoneLight.intensity=0;
   clouds.forEach((c,i)=>{if(!RM)c.position.x+=.0015*(1+i*.3);if(c.position.x>12)c.position.x=-4});
   if(!RM){const a=dG.attributes.position;for(let i=0;i<dN;i++){a.array[i*3+1]+=Math.sin(t*.5+i)*.0004;a.array[i*3]+=Math.cos(t*.3+i)*.0003}a.needsUpdate=true}
-  L.copy(look);if(state==='sit'||state==='lie'){L.x+=mx*.18;L.y-=my*.1}
+  if(!canLook()){yaw*=.88;pitch*=.88}   // 움직이는 중에는 정면으로 천천히 되돌림
+  L.copy(look);
+  if(yaw||pitch){const d=L.clone().sub(cam.position),r=d.length();let a=Math.atan2(d.x,-d.z)+yaw,b=Math.asin(Math.max(-1,Math.min(1,d.y/r)))+pitch;
+    b=Math.max(-1.3,Math.min(1.3,b));L.set(cam.position.x+r*Math.cos(b)*Math.sin(a),cam.position.y+r*Math.sin(b),cam.position.z-r*Math.cos(b)*Math.cos(a))}
   if(!RM)L.y+=Math.sin(t*1.2)*.01;
   cam.lookAt(L);R.render(S,cam);requestAnimationFrame(loop)}
 loop();
