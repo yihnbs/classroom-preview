@@ -14,11 +14,11 @@
 // 이 값들은 공개되어도 되는 "웹 앱 식별자"입니다. 데이터 보호는 database.rules.json 규칙이 맡습니다.
 // ─────────────────────────────────────────────────────────────
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  databaseURL: "PASTE_DATABASE_URL",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBGCLWecHLjtToLn1jXC8RatFYz_aIQRRw",
+  authDomain: "ebutuoy-class.firebaseapp.com",
+  databaseURL: "https://ebutuoy-class-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ebutuoy-class",
+  storageBucket: "ebutuoy-class.firebasestorage.app",
+  messagingSenderId: "368945913564",
+  appId: "1:368945913564:web:de7b1b1e9fc56bb69d5e19"
 };

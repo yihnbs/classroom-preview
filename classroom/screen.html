@@ -50,7 +50,27 @@ main{display:grid;grid-template-rows:auto 1fr auto;gap:14px;min-height:0}
 #flow{flex:1;min-height:0;position:relative;margin-top:8px}
 #flow svg,#bias svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:18px;text-align:center}
-.bottom{display:grid;grid-template-columns:1fr clamp(220px,22vw,300px);gap:14px;height:clamp(170px,26vh,230px)}
+.bottom{display:grid;grid-template-columns:1fr;height:clamp(140px,20vh,190px)}
+#flow{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.stair{display:grid;grid-template-columns:clamp(110px,10vw,150px) 1fr;gap:12px;min-height:48px;flex-basis:0;border-top:1px solid var(--line);padding-top:6px}
+.stair:first-child{border-top:0}
+.st-h{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px;padding-top:2px;align-content:flex-start}
+.st-steps{flex-basis:100%}
+.st-h b{font-size:17px;letter-spacing:-.3px}
+.st-h em{font-style:normal;color:var(--sub);font-size:15px;font-variant-numeric:tabular-nums}
+.st-steps{display:flex;align-items:flex-end;gap:2px;height:16px}
+.st-steps i{width:7px;background:var(--ink);border-radius:1.5px}
+.st-steps i:nth-child(1){height:20%}.st-steps i:nth-child(2){height:40%}.st-steps i:nth-child(3){height:60%}.st-steps i:nth-child(4){height:80%}.st-steps i:nth-child(5){height:100%}
+.stair[data-lv="5"] .st-h b,.stair[data-lv="5"] .st-h em{color:var(--ac)}
+.st-chips{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px 6px;min-height:0;overflow:hidden}
+.chip{display:inline-flex;align-items:baseline;gap:6px;font-size:var(--fs,17px);line-height:1.25;padding:.2em .6em .2em .5em;border-radius:8px;
+  background:color-mix(in srgb,var(--c) 13%,#fff);border-left:4px solid var(--c);color:var(--ink);white-space:nowrap;cursor:default}
+.chip b{font-weight:700}
+.chip small{font-size:.72em;color:color-mix(in srgb,var(--c) 75%,#000);font-weight:600}
+.chip.top{background:var(--c);color:#fff}
+.chip.top small{color:#fff;opacity:.85}
+.chip.anon b{font-weight:500;opacity:.6}
+.chip.live{outline:1.5px dashed color-mix(in srgb,var(--c) 70%,#fff);outline-offset:1px}
 #bias{flex:1;position:relative}
 .recent{list-style:none;padding:0;margin-top:8px;display:grid;gap:7px;overflow:hidden}
 .recent li{display:flex;align-items:center;gap:8px;font-size:14px}
@@ -89,6 +109,7 @@ svg text{font-family:inherit}
       <button id="fake" class="demo" type="button" hidden>가짜 참가자 30명 추가</button>
     </div>
     <div class="btns">
+      <button id="replay" class="exp" type="button" title="모두의 1→5번째 선택을 한 칸씩 다시 보여 줘요">▶ 다시 보기</button>
       <button id="export" class="exp" type="button" title="이름·고른 영상·편향 지수를 JSON과 CSV 파일로 받아요">결과 내보내기</button>
     </div>
     <p class="mode" id="mode"></p>
@@ -99,20 +120,18 @@ svg text{font-family:inherit}
       <p id="rule"></p>
     </div>
     <section class="panel">
-      <h3>한 사람씩 본 5번의 선택 <small>한 줄 = 한 사람 · 점 = 1~5번째 선택 · 줄 끝 = 마지막에 머문 주제</small></h3>
-      <div class="rlg"><span><i style="background:#1a7f37;border-radius:50%"></i>마지막에 머문 주제</span><span><i style="background:#c9ced3;border-radius:50%"></i>그 밖의 주제</span><span><i style="background:#1a7f37;width:22px;height:5px;border-radius:3px"></i>같은 주제를 연달아 고름</span></div>
-      <div id="flow"><div class="empty" id="flowEmpty">첫 선택이 들어오면 여기에 한 줄씩 생겨요</div></div>
+      <h3>같은 주제를 몇 번 연속 보고 있나 <small>이름표 = 한 사람 · 색 = 이어 보는 주제 · 같은 주제를 또 고르면 한 칸 위로, 바꾸면 맨 아래로 · 점선 = 고르는 중</small></h3>
+      <div id="flow"><div class="empty" id="flowEmpty">첫 선택이 들어오면 이름표가 계단에 올라와요</div></div>
     </section>
     <div class="bottom">
       <section class="panel"><h3>사람별 편향 지수 <small>점 하나 = 끝낸 사람 1명 · 색 = 가장 많이 고른 주제</small></h3><div id="bias"></div></section>
-      <section class="panel"><h3>방금 끝낸 사람</h3><ul class="recent" id="recent"></ul></section>
     </div>
   </main>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script type="module">
-import { drawRows } from './charts.js';
+import { drawStairs, streakOf } from './charts.js';
 import { MAXP, TOPIC, TOPIC_KEYS, loadPool, biasOf, topCount, isNarrowed, NARROW_RULE, newCode, cleanCode, openStore, simulatePerson, fakeIdentity, normalizePeople, toResults, toCSV, download } from './shared.js';
 
 const $ = s => document.querySelector(s);
@@ -148,7 +167,7 @@ async function boot() {
   const local = store.mode === 'local';
   $('#mode').innerHTML = local ? '<b>로컬 모드</b> · Firebase 설정 전이라 같은 컴퓨터의 탭끼리만 연결돼요' : 'Firebase 연결됨';
   if (local || qs.has('demo')) $('#fake').hidden = false;
-  $('#rule').textContent = `${NARROW_RULE}. 편향 지수 = 100 × (1 − 주제 엔트로피 ÷ ln 5).`;
+  $('#rule').textContent = `같은 주제를 5번 모두 고르면 "5번 연속"으로 셉니다. 편향 지수 = 100 × (1 − 주제 엔트로피 ÷ ln 5).`;
   let c = cleanCode(qs.get('s')) || localStorage.getItem('ebt:screen-code') || newCode();
   let meta = await store.getMeta(c);
   if (meta && !meta.active) { c = newCode(); meta = null; }
@@ -193,23 +212,24 @@ addEventListener('resize', schedule);
 // {id, name, nick, anon, display, done, ts, picks} · display = 이름(없으면 닉네임), 같은 이름은 "(2)"
 const people = () => normalizePeople({ ...real, ...fake });
 
+let replaying = false;
 function render() {
+  if (replaying) return; // 다시 보기 중에는 실시간 갱신을 잠시 멈춤 (끝나면 다시 그림)
   const P = people(), done = P.filter(p => p.done && p.picks.length === MAXP);
   $('#sJoin').textContent = P.length;
   $('#sProg').textContent = P.length - done.length;
   $('#sDone').textContent = done.length;
-  const nar = done.filter(p => isNarrowed(p.picks)).length;
+  const nar = done.filter(p => streakOf(p.picks) === MAXP).length;
   $('#headline').innerHTML = done.length
-    ? `${done.length}명 중 <em>${nar}명</em>이 5번 만에 한 주제로 좁혀졌어요`
+    ? `${done.length}명 중 <em>${nar}명</em>이 5번 연속 같은 주제를 봤어요`
     : P.length ? `${P.length}명이 고르는 중이에요` : 'QR을 찍고 영상을 5번 골라 주세요';
-  drawFlow(P); drawBias(done); drawRecent(done);
+  drawFlow(P); drawBias(done);
 }
 
 function drawFlow(P) {
   const box = $('#flow');
-  $('#flowEmpty').style.display = P.some(p => p.picks.length) ? 'none' : '';
-  const svg = d3.select(box).selectAll('svg').data([0]).join('svg');
-  drawRows(svg, P, { W: box.clientWidth, H: box.clientHeight }); // charts.js
+  if (!P.some(p => p.picks.length) && $('#flowEmpty')) return; // 첫 선택 전에는 안내 문구만
+  drawStairs(box, P, { onHover: showTip, onLeave: hideTip }); // charts.js
 
 }
 
@@ -258,6 +278,27 @@ function drawRecent(done) {
     .call(li => li.select('b').selectAll('i').data(p => p.picks).join('i').style('background', q => TOPIC[q.tp][1]))
     .call(li => li.select('em').text(p => biasOf(p.picks)));
 }
+
+/* ---------- 다시 보기: 끝낸 사람 전원의 1→5번째 선택을 한 라운드씩 ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+$('#replay').onclick = async () => {
+  const done = people().filter(p => p.done && p.picks.length === MAXP);
+  if (!done.length || replaying) return;
+  replaying = true; const btn = $('#replay'); btn.disabled = true;
+  const box = $('#flow'), opts = { onHover: showTip, onLeave: hideTip };
+  $('#flowEmpty')?.remove();
+  drawStairs(box, [], opts); await wait(500);
+  for (let r = 1; r <= MAXP; r++) {
+    const P = done.map(p => ({ ...p, picks: p.picks.slice(0, r), done: r === MAXP }));
+    drawStairs(box, P, opts);
+    const still = P.filter(p => streakOf(p.picks) === r).length;
+    $('#headline').innerHTML = r === 1 ? `1번째 선택 · ${done.length}명이 각자 영상을 골랐어요`
+      : `${r}번째 선택 · <em>${still}명</em>이 아직 같은 주제를 보고 있어요`;
+    btn.textContent = `▶ ${r} / ${MAXP}`;
+    await wait(r === MAXP ? 2500 : 2000);
+  }
+  btn.textContent = '▶ 다시 보기'; btn.disabled = false; replaying = false; render();
+};
 
 /* ---------- 점 위에 올리면 이름과 고른 주제 ---------- */
 const tip = $('#tip');

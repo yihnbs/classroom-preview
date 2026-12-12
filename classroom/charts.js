@@ -158,3 +158,60 @@ export function drawRows(svg, P, { W, H, s = 1 } = {}) {
     .text(r => step >= 9 ? `${TOPIC[r.last][0]}${r.t > 1 ? ' ×' + r.t : ''}` : '');
   return { rows, cnt };
 }
+
+/* ---------- 연속 계단 (발표 화면) ----------
+   한 칸 = 지금 같은 주제를 몇 번 연속 보고 있나(1~5), 이름표 = 한 사람.
+   같은 주제를 또 고르면 한 칸 위로, 다른 주제를 고르면 1칸으로 떨어집니다.
+   이름표는 HTML로 그리고(한글 줄바꿈·잘림이 쉬움), 칸이 바뀌면 원래 자리에서 미끄러져 옵니다(FLIP). */
+export function streakOf(picks) {
+  let n = 0;
+  for (let i = picks.length - 1; i >= 0 && picks[i].tp === picks.at(-1).tp; i--) n++;
+  return n;
+}
+export function drawStairs(el, P, { onHover, onLeave } = {}) {
+  const d3 = window.d3;
+  const people = P.filter(p => p.picks.length).map(p => ({ p, lv: streakOf(p.picks), tp: p.picks.at(-1).tp }));
+  // 처음 그릴 때 칸 5개를 만듦 (위 = 5번 연속)
+  if (!el.querySelector('.stair')) {
+    el.innerHTML = '';
+    for (let lv = MAXP; lv >= 1; lv--) {
+      const row = document.createElement('div'); row.className = 'stair'; row.dataset.lv = lv;
+      row.innerHTML = `<div class="st-h"><span class="st-steps">${'<i></i>'.repeat(lv)}</span><b>${lv === MAXP ? '5번 연속' : lv === 1 ? '새 주제' : lv + '번 연속'}</b><em></em></div><div class="st-chips"></div>`;
+      el.append(row);
+    }
+  }
+  // 이동 전 위치 기록 (FLIP)
+  const before = new Map(); // 칸이 바뀐 이름표만 움직임. 같은 칸 안에서 밀리는 건 바로 자리 잡음(덜 어지럽게)
+  el.querySelectorAll('.chip').forEach(c => before.set(c.dataset.id, { r: c.getBoundingClientRect(), lv: c.dataset.lv }));
+  const byLv = d3.group(people, d => d.lv);
+  el.querySelectorAll('.stair').forEach(row => {
+    const lv = +row.dataset.lv, list = (byLv.get(lv) || []).sort((a, b) => (b.p.done - a.p.done) || a.p.ts - b.p.ts);
+    row.querySelector('em').textContent = list.length ? `${list.length}명` : '';
+    row.style.flexGrow = 2 + list.length;
+    d3.select(row.querySelector('.st-chips')).selectAll('.chip').data(list, d => d.p.id)
+      .join(en => { const c = en.append('span').attr('class', 'chip'); c.append('b'); c.append('small'); return c; })
+      .attr('data-id', d => d.p.id).attr('data-lv', d => d.lv)
+      .classed('anon', d => d.p.anon).classed('live', d => !d.p.done).classed('top', d => d.lv === MAXP)
+      .style('--c', d => TOPIC[d.tp][1])
+      .call(c => c.select('b').text(d => d.p.display))
+      .call(c => c.select('small').text(d => d.lv > 1 ? `${TOPIC[d.tp][0]} ×${d.lv}` : TOPIC[d.tp][0]))
+      .on('mouseenter mousemove', (e, d) => onHover && onHover(e, d.p)).on('mouseleave', () => onLeave && onLeave())
+      .order();
+  });
+  // 칸 안에 다 들어가게 글자 크기 조정 (최대 17px, 최소 11px)
+  let fs = 17;
+  const fits = () => [...el.querySelectorAll('.st-chips')].every(c => c.scrollHeight <= c.clientHeight + 1);
+  do { el.style.setProperty('--fs', fs + 'px'); } while (!fits() && --fs >= 11);
+  // FLIP: 새 자리에서 원래 자리만큼 되돌렸다가 0으로
+  el.querySelectorAll('.chip').forEach(c => {
+    const o = before.get(c.dataset.id), b = c.getBoundingClientRect();
+    if (o && o.lv === c.dataset.lv) return;
+    // 한 칸 올라간 사람은 잠깐 반짝여서 "방금 또 골랐다"가 눈에 띄게
+    if (o && +c.dataset.lv > +o.lv) c.animate([{ boxShadow: '0 0 0 0 var(--c)' }, { boxShadow: '0 0 0 6px transparent' }], { duration: 900, delay: 500, easing: 'ease-out' });
+    const a = o && o.r;
+    if (!a) { c.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' }); return; }
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (Math.abs(dx) + Math.abs(dy) > 1) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+  return { counts: d3.range(1, MAXP + 1).map(lv => (byLv.get(lv) || []).length) };
+}
