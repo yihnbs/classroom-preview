@@ -129,6 +129,7 @@ svg text{font-family:inherit}
   </main>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
+<style>.view #reset,.view #fake,.view #export{display:none!important}</style>
 
 <script type="module">
 import { drawStairs, streakOf } from './charts.js';
@@ -137,11 +138,14 @@ import { MAXP, TOPIC, TOPIC_KEYS, loadPool, biasOf, topCount, isNarrowed, NARROW
 const $ = s => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
 let store, code, unwatch = null, real = {}, fake = {}, timers = [];
+// ?view: 참가자가 도입부 결과 화면의 '14기 결과 바로보기'로 들어온 보기 전용 화면. 초기화·가짜 참가자·내보내기 버튼을 숨김
+const VIEW = qs.has('view');
+if (VIEW) document.documentElement.classList.add('view');
 
 /* ---------- 세션 ---------- */
 async function useSession(c) {
   code = c;
-  localStorage.setItem('ebt:screen-code', code);
+  if (!VIEW) localStorage.setItem('ebt:screen-code', code);
   const p = new URLSearchParams(location.search); p.set('s', code);
   history.replaceState(null, '', '?' + p.toString().replace(/=(&|$)/g, '$1'));
   $('#code').textContent = code;
@@ -168,10 +172,16 @@ async function boot() {
   $('#mode').innerHTML = local ? '<b>로컬 모드</b> · Firebase 설정 전이라 같은 컴퓨터의 탭끼리만 연결돼요' : 'Firebase 연결됨';
   if (local || qs.has('demo')) $('#fake').hidden = false;
   $('#rule').textContent = `같은 주제를 5번 모두 고르면 "5번 연속"으로 셉니다. 편향 지수 = 100 × (1 − 주제 엔트로피 ÷ ln 5).`;
+  if (VIEW) {   // 보기 전용: 받은 코드의 세션을 읽기만 함. 새 세션을 만들거나 주인 확인을 하지 않음
+    const vc = cleanCode(qs.get('s'));
+    const vm = vc ? await store.getMeta(vc) : null;
+    if (!vm) { $('#headline').textContent = '아직 열린 결과가 없어요. 발표 화면의 코드를 확인해 주세요.'; return; }
+    await useSession(vc); return;
+  }
   let c = cleanCode(qs.get('s')) || localStorage.getItem('ebt:screen-code') || newCode();
   let meta = await store.getMeta(c);
   if (meta && !meta.active) { c = newCode(); meta = null; }
-  // Firebase 규칙상 참가 기록은 세션 주인(만든 브라우저의 익명 ID)만 읽을 수 있어요 → 남의 세션이면 새로 만듦
+  // 발표 화면은 세션을 닫거나 새로 만들 수 있어야 하므로 주인(만든 브라우저)만 이어서 씀 → 남의 세션이면 새로 만듦
   if (meta && store.mode === 'firebase' && meta.owner !== store.uid) {
     console.warn(`세션 ${c}은 다른 브라우저에서 만들어서 읽을 수 없어요. 새 코드를 만듭니다.`); c = newCode(); meta = null;
   }

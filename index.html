@@ -226,6 +226,7 @@ svg{width:22px;height:22px;flex:none}
 .sheet p{font-size:13.5px;color:#444;margin:0 0 12px}
 .sheet .go{width:100%;border-radius:14px;padding:13px;background:#111;color:#fff;font-weight:700;margin-bottom:8px}
 .sheet .re{width:100%;border-radius:14px;padding:12px;background:#e4e4ea;color:#111;font-weight:500}
+.sheet .dash{display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:8px;background:#fff;border:1.5px solid #111;font-weight:700}
 /* main hand-off */
 .main{position:fixed;inset:0;z-index:35;background:#0f0f0f;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .6s}
 .main.on{opacity:1;pointer-events:auto}
@@ -843,6 +844,9 @@ function showResult(){
     3:['반쯤 넘어간 사람','절반 넘게 한 주제로 흘러갔어요. 조금만 더 보면 피드가 굳어요.','#d99a1e'],
     2:['줏대 있는 서핑러','주제를 자주 갈아탔어요. 추천에 쉽게 끌려가지 않아요.','#2f9e6e'],
     1:['다양한 주제에 관심이 많은 탐색가!','5개 모두 다른 주제. 알고리즘이 당신을 쉽게 못 맞혀요.','#2f6fd9']})[Math.min(5,top)]||['','',''];
+  // 발표 세션(?s=코드)으로 들어왔을 때만: 우리 반 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
+  const q=new URLSearchParams(location.search),sc=String(q.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  const dash=sc?`classroom/screen.html?s=${sc}&view${q.has('local')?'&local':''}`:'';
   const sheet=document.createElement('div');sheet.className='sheet';
   sheet.innerHTML=`<div class="grab"></div><h3>오늘 스크린 타임 · 12월 19일 토요일</h3><h2>오늘 본 영상 ${MAXP}개 중<br><b>${top}개</b>가 같은 주제였어요</h2>
   <div class="ptype" style="--pc:${pt[2]}"><span class="pn">${top}/${MAXP}</span><div><b>${pt[0]}</b><small>${pt[1]}</small></div></div>
@@ -851,7 +855,7 @@ function showResult(){
   <div class="legend">${Object.entries(cnt).map(([k,n])=>`<span style="--a:${TOPIC[k][1]}">${TOPIC[k][0]} ${n}편</span>`).join('')}</div></div>
   <div class="kv"><div class="box"><b>${bias}</b><small>체험 편향 지수</small></div><div class="box"><b>${bat}%</b><small>남은 배터리</small></div></div>
   <div class="box"><ol class="path">${picks.map((p,i)=>`<li style="--a:${TOPIC[p.tp][1]}"><i></i><span class="pt">${E(p.t)}</span><em class="${p.similar?'s':''}">${i?p.similar?'같은 주제':'새 주제':'첫 선택'}</em></li>`).join('')}</ol></div>
-  <p>${msg}</p><button class="go" id="toMain">그럼 진짜 내 피드는 어떨까?</button><button class="re" id="retry">다시 해보기</button>`;
+  <p>${msg}</p><button class="go" id="toMain">그럼 진짜 내 피드는 어떨까?</button><button class="re" id="retry">다시 해보기</button>${dash?`<a class="re dash" href="${dash}" target="_blank" rel="noopener">14기 결과 바로보기 ›</a>`:''}`;
   window.CHAT?.resultExtra(sheet,picks);window.TL?.render(sheet,picks);window.COLLECT?.onResult(sheet);app.appendChild(sheet);requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.classList.add('on')));
   sheet.querySelector('#toMain').onclick=goMain;sheet.querySelector('#retry').onclick=()=>location.reload()}
 async function goMain(){
