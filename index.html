@@ -514,7 +514,7 @@ function setTime(m){
   skyPaint(D.sky,D.hz||D.sky);sun.color.copy(D.sun);sun.intensity=D.sunI;sunM.material.color.copy(D.disc);
   const sx=h<19?-1.6+(h-9.5)*.5:-1.2+(h-19)*.45;sunM.position.set(sx,D.discY,-13);sunM.rotation.z=h<19?0:.785;   // 해는 마름모 없이 네모, 달은 45도 돌린 모양
   glow.position.set(sx,D.discY,-13.5);glowM.opacity=.55*dusk;starM.opacity=night*.9;WINM.color.set('#9cc3dd').lerp(C3('#ffcf6e'),lit);
-  hemi.intensity=D.hemi;lamp.intensity=D.lamp;shade.material.emissiveIntensity=D.shade;beamM.opacity=D.beam;OUTM.forEach(([o,c])=>o.color.copy(c).multiplyScalar(D.out))}else{const k=Math.min(1,m/160);
+  hemi.intensity=D.hemi;lamp.intensity=D.lamp;shade.material.emissiveIntensity=D.shade;beamM.opacity=D.beam;dust.material.opacity=Math.min(.8,D.beam*9);OUTM.forEach(([o,c])=>o.color.copy(c).multiplyScalar(D.out))}else{const k=Math.min(1,m/160);
   {const c=k<.4?SKY[0].clone().lerp(SKY[1],k/.4):SKY[1].clone().lerp(SKY[2],(k-.4)/.6);skyPaint(c,c)}
   sun.color.copy(SUNC[0].clone().lerp(SUNC[1],k));sun.intensity=.95+.7*k;sunM.position.y=1.4+k*5;
   hemi.intensity=.42+.33*k;lamp.intensity=.7-.55*k;shade.material.emissiveIntensity=.6-.45*k;beamM.opacity=.1-.05*k;}
