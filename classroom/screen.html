@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>14기 피드 실험 · 발표 화면</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
@@ -129,7 +129,47 @@ svg text{font-family:inherit}
   </main>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
-<style>.view #reset,.view #fake,.view #export{display:none!important}</style>
+<style>.view #reset,.view #fake,.view #export{display:none!important}
+/* 휴대폰(좁은 화면): 한 줄로 쌓고 페이지를 세로로 스크롤. 위 = 제목·참가 수·다시 보기, 아래 = 계단 → 편향 지수.
+   보기 전용(?view)에서는 이미 참가한 사람이 보므로 QR·주소를 숨김 */
+@media (max-width:760px){
+  /* 가로폭 고정: 무엇이 넘쳐도 페이지가 옆으로 밀리지 않게 */
+  html,body{height:auto;width:100%;max-width:100%;overflow-x:hidden}
+  @supports (overflow:clip){html,body{overflow-x:clip}}
+  .wrap,aside,main,.panel,.head{min-width:0;max-width:100%}
+  .wrap{height:auto;min-height:100dvh;grid-template-columns:1fr;gap:12px;padding:12px 12px max(16px,env(safe-area-inset-bottom))}
+  aside{padding:14px;gap:10px;border-radius:16px}
+  aside h1{font-size:20px}
+  .qr{width:min(220px,70%);justify-self:center;margin:0 auto}
+  .view .qr,.view .url{display:none}
+  .code{padding-top:8px}.code b{font-size:24px;letter-spacing:3px}
+  .stats div{padding:6px 4px}.stats b{font-size:22px}
+  .sp{display:none}
+  .btns button{padding:11px 10px;font-size:14px}
+  main{display:flex;flex-direction:column;gap:12px}
+  .head{padding:2px 2px 0}
+  .head h2{font-size:22px;letter-spacing:-.5px}
+  .head p{font-size:12.5px}
+  .panel{padding:12px 12px 14px;border-radius:16px}
+  .panel h3{flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;font-size:14px}
+  .panel h3 small{text-align:left;font-size:11.5px;line-height:1.4}
+  /* 계단: 칸 이름을 이름표 위에 한 줄로, 높이는 이름표 수만큼 자동 */
+  #flow{flex:none;overflow:visible;gap:0}
+  #flow .empty{position:static;padding:28px 8px;font-size:15px}
+  .stair{grid-template-columns:1fr;gap:6px;min-height:0;padding:8px 0;flex:none!important}
+  .st-h{flex-wrap:nowrap;align-items:center}
+  .st-steps{flex-basis:auto;height:13px}.st-steps i{width:5px}
+  .st-h b{font-size:15px}.st-h em{font-size:13.5px}
+  .st-chips{overflow:visible}
+  .chip{font-size:min(var(--fs,17px),14px);border-left-width:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .chip b{overflow:hidden;text-overflow:ellipsis}
+  .head h2,.head p{overflow-wrap:anywhere}
+  .stair .st-chips:empty{display:none}
+  .bottom{height:auto}
+  .bottom .panel{height:210px}
+  .tip{max-width:min(260px,calc(100vw - 16px))}
+}
+</style>
 
 <script type="module">
 import { drawStairs, streakOf } from './charts.js';
@@ -297,6 +337,7 @@ $('#replay').onclick = async () => {
   replaying = true; const btn = $('#replay'); btn.disabled = true;
   const box = $('#flow'), opts = { onHover: showTip, onLeave: hideTip };
   $('#flowEmpty')?.remove();
+  if (matchMedia('(max-width:760px)').matches) document.querySelector('.head').scrollIntoView({ behavior: 'smooth', block: 'start' }); // 휴대폰: 버튼이 위에 있어서 계단이 보이게 내려 줌
   drawStairs(box, [], opts); await wait(500);
   for (let r = 1; r <= MAXP; r++) {
     const P = done.map(p => ({ ...p, picks: p.picks.slice(0, r), done: r === MAXP }));
