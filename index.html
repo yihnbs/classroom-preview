@@ -202,6 +202,9 @@ svg{width:22px;height:22px;flex:none}
 .sheet h3{margin:0;font-size:13px;color:#666;font-weight:500}
 .sheet h2{margin:2px 0 10px;font:800 26px/1.2 var(--pf);letter-spacing:-.5px}
 .sheet h2 b{color:#e8331c;font-weight:800}
+.ptype{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--pc);color:#fff}
+.ptype .pn{font:800 30px/1 var(--pf);letter-spacing:-1px;opacity:.9;min-width:44px;text-align:center}
+.ptype>div{word-break:keep-all;text-wrap:balance}.ptype b{display:block;font:800 17px/1.25 var(--pf)}.ptype small{display:block;font-size:12.5px;line-height:1.4;opacity:.88;margin-top:2px}
 .box{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}
 .stime{font:700 34px/1 var(--pf);letter-spacing:-1px}
 .stime small{font-size:13px;color:#888;font-weight:500;letter-spacing:0;margin-left:6px}
@@ -395,7 +398,7 @@ box(1.5,.35,2.3,'#8a5a3b',-2.25,0,-1.85);box(1.4,.2,2.2,'#fbfaf6',-2.25,.35,-1.8
    매트리스 옆·발치 모서리에서 둥글게 꺾여 아래로 늘어짐. 머리 쪽 끝은 흰 안감이 접혀 나온 색 */
 {const g=new THREE.PlaneGeometry(2.1,1.64,60,48);g.rotateX(-Math.PI/2);g.translate(0,0,.08);
   const P=g.attributes.position,col=[],cB=new THREE.Color('#4a7be0'),cD=new THREE.Color('#3d6bc9'),cW=new THREE.Color('#eef2fa');
-  const L=[[-2.2,-1.86,.17,.3,.34],[-2.2,-1.36,.15,.28,.22],[-2.02,-1.08,.24,.12,.15],[-2.38,-1.0,.08,.11,.3],[-2.37,-.8,.09,.09,.07],[-2.02,-.84,.1,.11,.12]];
+  const L=[[-2.2,-1.86,.17,.3,.34],[-2.2,-1.36,.15,.28,.22],[-2.04,-1.08,.11,.2,.22],[-2.38,-1.0,.08,.11,.3],[-2.37,-.8,.09,.09,.07],[-2.04,-.86,.06,.14,.14]];
   const E=.74,R=.07,top=.6,Y0=[],Y1=[];
   for(let i=0;i<P.count;i++){const lx=P.getX(i),lz=P.getZ(i),x=-2.25+lx,z=-1.46+lz;
     const ex=Math.max(0,Math.abs(lx)-E),ez=Math.max(0,lz-E),d=Math.hypot(ex,ez);
@@ -816,8 +819,15 @@ function showResult(){
   let H=0;for(const k in cnt){const p=cnt[k]/MAXP;H-=p*Math.log(p)}bias=Math.round(100*(1-H/Math.log(MAXP)));
   const used=window.ST?ST.total():mins-wakeM,h=Math.floor(used/60),m=Math.round(used%60);
   const msg=sim>=3?'추천 목록 위쪽의 인기 영상을 거의 그대로 따라갔어요. 다른 주제는 목록 맨 아래, 조회수 낮은 칸에 있었어요.':'다른 주제를 골랐네요. 그러자 다음 추천과 홈 피드도 그쪽으로 따라왔어요. 알고리즘은 내가 고른 걸 키워 줄 뿐이에요.';
+  const top=Math.max(...Object.values(cnt));
+  const pt=({5:['당신은 알고리즘의 지배를 받고 있어요','5개 모두 같은 주제. 추천이 고른 길을 그대로 걸었어요.','#e8331c'],
+    4:['알고리즘 단골손님','거의 다 같은 주제예요. 추천 목록이 당신을 꽤 잘 알아요.','#ef6c2f'],
+    3:['반쯤 넘어간 사람','절반 넘게 한 주제로 흘러갔어요. 조금만 더 보면 피드가 굳어요.','#d99a1e'],
+    2:['줏대 있는 서핑러','주제를 자주 갈아탔어요. 추천에 쉽게 끌려가지 않아요.','#2f9e6e'],
+    1:['다양한 주제에 관심이 많은 탐색가!','5개 모두 다른 주제. 알고리즘이 당신을 쉽게 못 맞혀요.','#2f6fd9']})[Math.min(5,top)]||['','',''];
   const sheet=document.createElement('div');sheet.className='sheet';
-  sheet.innerHTML=`<div class="grab"></div><h3>오늘 스크린 타임 · 12월 19일 토요일</h3><h2>오늘 본 영상 ${MAXP}개 중<br><b>${Math.max(...Object.values(cnt))}개</b>가 같은 주제였어요</h2>
+  sheet.innerHTML=`<div class="grab"></div><h3>오늘 스크린 타임 · 12월 19일 토요일</h3><h2>오늘 본 영상 ${MAXP}개 중<br><b>${top}개</b>가 같은 주제였어요</h2>
+  <div class="ptype" style="--pc:${pt[2]}"><span class="pn">${top}/${MAXP}</span><div><b>${pt[0]}</b><small>${pt[1]}</small></div></div>
   <div class="box"><div class="stime">${h?h+'시간 ':''}${m}분<small>${fmt(wakeM)}에 깨서 ${fmt(mins)}까지</small></div>
   <div class="sbar">${Object.entries(cnt).map(([k,n])=>`<i style="flex:${n};background:${TOPIC[k][1]}"></i>`).join('')}</div>
   <div class="legend">${Object.entries(cnt).map(([k,n])=>`<span style="--a:${TOPIC[k][1]}">${TOPIC[k][0]} ${n}편</span>`).join('')}</div></div>
