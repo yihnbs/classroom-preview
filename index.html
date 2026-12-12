@@ -387,10 +387,19 @@ box(6,.1,.04,'#fff',0,0,-2.99,S,flat);box(.04,.1,6,'#fff',-2.99,0,0,S,flat);box(
 for(const x of[-.4,.5,1.4])box(.07,1.4,.14,'#fff',x,1,-3.0);
 box(1.87,.07,.14,'#fff',.5,1.68,-3.0);box(1.87,.07,.14,'#fff',.5,2.37,-3.0);box(2.1,.07,.3,'#fff',.5,.95,-2.92);
 box(.38,1.75,.08,'#ef7d57',-.7,.85,-2.9);box(.38,1.75,.08,'#ef7d57',1.7,.85,-2.9);box(2.9,.05,.05,'#6b4a33',.5,2.62,-2.9);
-const skyM=basic('#f7b08a');const sky=new THREE.Mesh(new THREE.PlaneGeometry(60,24),skyM);sky.position.set(4,4,-14);S.add(sky);
+const skyM=new THREE.MeshBasicMaterial({vertexColors:true});const skyG=new THREE.PlaneGeometry(60,24,1,1);skyG.setAttribute('color',new THREE.Float32BufferAttribute(new Array(12).fill(1),3));
+const sky=new THREE.Mesh(skyG,skyM);sky.position.set(4,4,-14);S.add(sky);
+// 하늘 색: 위쪽 두 꼭짓점은 하늘색, 아래쪽 두 꼭짓점은 지평선 색(노을 때 붉게)
+function skyPaint(top,hz){const c=skyG.attributes.color;[top,top,hz,hz].forEach((k,i)=>c.setXYZ(i,k.r,k.g,k.b));c.needsUpdate=true;S.background.copy(top)}
+// 별: 해가 진 뒤에만 서서히 보임
+const starM=new THREE.PointsMaterial({color:'#fff',size:.07,transparent:true,opacity:0,depthWrite:false});
+{const P=[];for(let i=0;i<140;i++)P.push(-14+Math.random()*34,1.2+Math.random()*9,-13.8);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));S.add(new THREE.Points(g,starM))}
 const sunM=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.2),basic('#fff1b8'));sunM.position.set(1.2,1.4,-13);S.add(sunM);
+const glowM=new THREE.MeshBasicMaterial({color:'#ffb070',transparent:true,opacity:0,depthWrite:false});const glow=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.2),glowM);glow.position.set(1.2,1.4,-13.5);S.add(glow);   // 노을 때 해 둘레 번짐
 box(60,.1,14,'',4,-1.2,-10,S,out('#86b86f'));
-for(const[x,z,w,h,c]of[[-.8,-6,1.2,1.6,'#e8d7c0'],[.9,-7,1.4,2.4,'#d6c3e0'],[2.6,-6.5,1.1,1.3,'#f0c9a8'],[4.5,-8,1.6,3,'#c9d9e8'],[6.5,-7,1.2,1.8,'#efe0b0'],[-2.5,-8,1.5,2.2,'#d8e3c8']]){box(w,h,w,'',x,-1.1,z,S,out(c));box(w*.8,.3,w*.8,'',x,-1.1+h,z,S,out('#c0634a'))}
+const WINM=new THREE.MeshBasicMaterial({color:'#9cc3dd'});   // 바깥 집 창문: 낮엔 유리색, 저녁부터 불이 켜짐
+for(const[x,z,w,h,c]of[[-.8,-6,1.2,1.6,'#e8d7c0'],[.9,-7,1.4,2.4,'#d6c3e0'],[2.6,-6.5,1.1,1.3,'#f0c9a8'],[4.5,-8,1.6,3,'#c9d9e8'],[6.5,-7,1.2,1.8,'#efe0b0'],[-2.5,-8,1.5,2.2,'#d8e3c8']]){box(w,h,w,'',x,-1.1,z,S,out(c));box(w*.8,.3,w*.8,'',x,-1.1+h,z,S,out('#c0634a'));
+  const fl=Math.max(1,Math.floor(h/.8));for(let f=0;f<fl;f++)for(const dx of[-w*.22,w*.22])box(w*.2,.24,.02,'',x+dx,-1.1+.35+f*.75,z+w/2+.01,S,{cast:false,edge:false,mat:WINM})}
 for(const[x,z]of[[0,-4.6],[1.8,-5],[-1.6,-5.2],[3.4,-4.8],[5.2,-5.4]]){box(.18,.7,.18,'',x,-1.1,z,S,out('#7a5236'));box(.8,.8,.8,'',x,-.5,z,S,out('#4f9a4a'))}
 const clouds=[];for(const[x,y,z]of[[-1,3.2,-11],[2.5,4,-12],[6,3.4,-11.5],[9,4.4,-12.5]]){const g=new THREE.Group();box(1.6,.4,.5,'',0,0,0,g,out('#fff'));box(.9,.35,.5,'',.2,.35,0,g,out('#fff'));g.position.set(x,y,z);S.add(g);clouds.push(g)}
 box(1.5,.35,2.3,'#8a5a3b',-2.25,0,-1.85);box(1.4,.2,2.2,'#fbfaf6',-2.25,.35,-1.85);
@@ -501,9 +510,12 @@ const fmt=m=>{const x=T0+Math.round(m);return String(Math.floor(x/60)%24).padSta
 const C3=a=>new THREE.Color(a);const SKY=[C3('#f7a982'),C3('#ffd9a8'),C3('#9fd6ff')],SUNC=[C3('#ffb27a'),C3('#fff0d0')];
 function setTime(m){
   mins=m;if(window.DAY){const D=DAY.light(m);
-  skyM.color.copy(D.sky);sun.color.copy(D.sun);sun.intensity=D.sunI;sunM.position.y=D.discY;sunM.material.color.copy(D.disc);
+  const h=(T0+m)/60,night=Math.max(0,Math.min(1,(h-19.2)/1.3)),lit=Math.max(0,Math.min(1,(h-17.6)/1.4)),dusk=Math.max(0,1-Math.abs(h-18)/1.3);
+  skyPaint(D.sky,D.hz||D.sky);sun.color.copy(D.sun);sun.intensity=D.sunI;sunM.material.color.copy(D.disc);
+  const sx=h<19?-1.6+(h-9.5)*.5:-1.2+(h-19)*.45;sunM.position.set(sx,D.discY,-13);sunM.rotation.z=h<19?0:.785;   // 해는 마름모 없이 네모, 달은 45도 돌린 모양
+  glow.position.set(sx,D.discY,-13.5);glowM.opacity=.55*dusk;starM.opacity=night*.9;WINM.color.set('#9cc3dd').lerp(C3('#ffcf6e'),lit);
   hemi.intensity=D.hemi;lamp.intensity=D.lamp;shade.material.emissiveIntensity=D.shade;beamM.opacity=D.beam;OUTM.forEach(([o,c])=>o.color.copy(c).multiplyScalar(D.out))}else{const k=Math.min(1,m/160);
-  skyM.color.copy(k<.4?SKY[0].clone().lerp(SKY[1],k/.4):SKY[1].clone().lerp(SKY[2],(k-.4)/.6));
+  {const c=k<.4?SKY[0].clone().lerp(SKY[1],k/.4):SKY[1].clone().lerp(SKY[2],(k-.4)/.6);skyPaint(c,c)}
   sun.color.copy(SUNC[0].clone().lerp(SUNC[1],k));sun.intensity=.95+.7*k;sunM.position.y=1.4+k*5;
   hemi.intensity=.42+.33*k;lamp.intensity=.7-.55*k;shade.material.emissiveIntensity=.6-.45*k;beamM.opacity=.1-.05*k;}
   cx.fillStyle='#1d1d1f';cx.fillRect(0,0,256,104);cx.fillStyle='#ff6b4a';cx.font='bold 66px monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(fmt(m),128,56);ct.needsUpdate=true;
@@ -567,18 +579,19 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#intro')&&!e.target.closes
 const ALARM=(()=>{let ac=null,tm=null,out=null,flt=null,src=null,buf=null,muf=false;
   const on=()=>{try{return localStorage.getItem('ix:snd')!=='0'}catch(e){return true}};
   const ctx=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
-  fetch('assets/alarm.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Promise((ok,no)=>ctx().decodeAudioData(b,ok,no))).then(b=>{buf=b||null}).catch(()=>{});
+  fetch('assets/alarm.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Promise((ok,no)=>ctx().decodeAudioData(b,ok,no))).then(b=>{buf=b||null;if(buf&&tm&&out){clearInterval(tm);tm=null;playBuf()}}).catch(()=>{});   // 파일이 늦게 읽혀서 합성음으로 먼저 울렸으면 바로 레이더로 바꿈
   function note(f,t,d=.32,v=.16){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*4;
     const g2=ac.createGain();g2.gain.value=.12;o2.connect(g2).connect(g);o.connect(g);g.connect(out);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);
     [o,o2].forEach(x=>{x.start(t);x.stop(t+d+.05)})}
   function bar(){const t=ac.currentTime+.03,N=[783.99,987.77,1174.66,987.77];for(let r=0;r<2;r++)N.forEach((f,i)=>note(f,t+r*.62+i*.13))}
   const running=()=>!!(src||tm);
+  function playBuf(){src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(out);src.start()}
   return {
     start(m=false){if(running()){if(!m)this.clear();return}if(!on())return;muf=m;
       try{ctx();ac.resume();out=ac.createGain();flt=ac.createBiquadFilter();flt.type='lowpass';flt.Q.value=.7;
         out.gain.value=m?.3:1;flt.frequency.value=m?550:18000;out.connect(flt).connect(ac.destination);
-        if(buf){src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(out);src.start()}else{bar();tm=setInterval(bar,1900)}}catch(e){}},
+        if(buf)playBuf();else{bar();tm=setInterval(bar,1900)}}catch(e){}},
     clear(){muf=false;if(!running()){this.start();return}try{const t=ac.currentTime;out.gain.cancelScheduledValues(t);flt.frequency.cancelScheduledValues(t);
       out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(1,t+2);flt.frequency.setValueAtTime(flt.frequency.value,t);flt.frequency.exponentialRampToValueAtTime(18000,t+2)}catch(e){}},
     stop(){if(!running())return;clearInterval(tm);tm=null;const s=src,g=out;src=null;
@@ -783,7 +796,9 @@ async function phoneTime(){
   const sc=$('.screen'),c=document.createElement('div');c.className='tchip';
   c.innerHTML=`+${dur(add)}${window.DAY&&DAY.sub(add)?`<small>${DAY.sub(add)}</small>`:''}`;sc.appendChild(c);
   requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on')));
-  setBat(Math.max(5,bat-rnd(9,16)));const m0=mins;await anim(1600,k=>setTime(m0+add*ease(k)));
+  setBat(Math.max(5,bat-rnd(9,16)));const m0=mins;
+  const f0=cv.style.filter;cv.style.transition='filter .5s';cv.style.filter='blur(.8px) brightness(.95)';   // 시간이 흐르는 동안 뒤 배경(창밖 하늘)이 잘 보이게 흐림을 잠깐 걷음
+  await anim(2200,k=>setTime(m0+add*ease(k)));await wait(500);cv.style.filter=f0;setTimeout(()=>{cv.style.transition=''},600);
   setTimeout(()=>{c.classList.remove('on');setTimeout(()=>c.remove(),400)},1600)}
 let hintT=0;
 function scrollHint(){clearTimeout(hintT);$('.shint')?.remove();

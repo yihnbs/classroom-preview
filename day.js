@@ -4,16 +4,16 @@ window.DAY=(()=>{
   const T0=10*60+12;                        // 10:12 (이야기 시작 시각)
   const DATE={y:2026,m:12,d:19,dow:'토요일'};
   // 시각(시) → 창밖·방 조명. sky=하늘, sun=햇빛 색, sunI=햇빛 세기, disc=해/달 색, discY=해/달 높이(-2면 지평선 아래)
-  // hemi=전체 밝기, lamp=협탁 스탠드, shade=스탠드 갓 빛, beam=빛줄기, out=창밖 건물·나무 밝기
+  // hz=지평선 쪽 하늘색(위에서 아래로 그라데이션), hemi=전체 밝기, lamp=협탁 스탠드, shade=스탠드 갓 빛, beam=빛줄기, out=창밖 건물·나무 밝기
   const K=[
-    [ 9.5,{sky:'#ffe0b6',sun:'#ffdcae',sunI:1.35,disc:'#fff1b8',discY:3.6,hemi:.6 ,lamp:.3 ,shade:.3 ,beam:.09,out:1  }],
-    [12  ,{sky:'#9fd6ff',sun:'#fff0d0',sunI:1.65,disc:'#fff6d8',discY:6.2,hemi:.75,lamp:.12,shade:.15,beam:.05,out:1  }],
-    [15  ,{sky:'#a6d2f4',sun:'#ffe4bc',sunI:1.5 ,disc:'#fff1c8',discY:4.8,hemi:.7 ,lamp:.15,shade:.15,beam:.06,out:1  }],
-    [17  ,{sky:'#ffc48a',sun:'#ffb070',sunI:1.15,disc:'#ffd08a',discY:2.4,hemi:.56,lamp:.35,shade:.3 ,beam:.09,out:.9 }],
-    [18  ,{sky:'#ee8a6c',sun:'#ff8a50',sunI:.7 ,disc:'#ff9a5a',discY:.6 ,hemi:.42,lamp:.6 ,shade:.45,beam:.07,out:.7 }],
-    [19  ,{sky:'#55468a',sun:'#8a7ac0',sunI:.3 ,disc:'#ff9a5a',discY:-2.5,hemi:.3,lamp:.9 ,shade:.6 ,beam:.02,out:.42}],
-    [20.5,{sky:'#1c2450',sun:'#6a78b0',sunI:.16,disc:'#dfe6ff',discY:3.2,hemi:.12,lamp:1.05,shade:.7,beam:0  ,out:.24}],
-    [23  ,{sky:'#080c24',sun:'#5868a0',sunI:.12,disc:'#e8eeff',discY:4.2,hemi:.07,lamp:1.15,shade:.75,beam:0  ,out:.16}],
+    [ 9.5,{hz:'#fff0d2',sky:'#ffe0b6',sun:'#ffdcae',sunI:1.35,disc:'#fff1b8',discY:3.6,hemi:.6 ,lamp:.3 ,shade:.3 ,beam:.09,out:1  }],
+    [12  ,{hz:'#dcf0ff',sky:'#9fd6ff',sun:'#fff0d0',sunI:1.65,disc:'#fff6d8',discY:6.2,hemi:.75,lamp:.12,shade:.15,beam:.05,out:1  }],
+    [15  ,{hz:'#dcedfa',sky:'#a6d2f4',sun:'#ffe4bc',sunI:1.5 ,disc:'#fff1c8',discY:4.8,hemi:.7 ,lamp:.15,shade:.15,beam:.06,out:1  }],
+    [17  ,{hz:'#ffd8a0',sky:'#ffc48a',sun:'#ffb070',sunI:1.15,disc:'#ffd08a',discY:2.4,hemi:.56,lamp:.35,shade:.3 ,beam:.09,out:.9 }],
+    [18  ,{hz:'#ffb27a',sky:'#ee8a6c',sun:'#ff8a50',sunI:.7 ,disc:'#ff9a5a',discY:.6 ,hemi:.42,lamp:.6 ,shade:.45,beam:.07,out:.7 }],
+    [19  ,{hz:'#e8806a',sky:'#55468a',sun:'#8a7ac0',sunI:.3 ,disc:'#ff9a5a',discY:-2.5,hemi:.3,lamp:.9 ,shade:.6 ,beam:.02,out:.42}],
+    [20.5,{hz:'#3c3a74',sky:'#1c2450',sun:'#6a78b0',sunI:.16,disc:'#dfe6ff',discY:3.2,hemi:.12,lamp:1.05,shade:.7,beam:0  ,out:.24}],
+    [23  ,{hz:'#15193c',sky:'#080c24',sun:'#5868a0',sunI:.12,disc:'#e8eeff',discY:4.2,hemi:.07,lamp:1.15,shade:.75,beam:0  ,out:.16}],
   ];
   const C={};const col=h=>C[h]||(C[h]=new THREE.Color(h));
   function light(m){
