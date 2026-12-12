@@ -159,7 +159,10 @@ window.CHAT=(()=>{
   function pickFriendVideo(){const P=(window.IX?.POOL||[]).filter(v=>v.f!=='shorts');
     for(const [tp,sb] of [['science','과학·우주'],['history','역사'],['science',null],['travel',null]]){
       const c=P.filter(v=>v.tp===tp&&(!sb||v.sb===sb)&&v.v>3e4).sort((a,b)=>b.v-a.v);if(c.length)return pickOne(c.slice(0,6))}return null}
-  async function start(){flush();
+  let started=false;
+  // 잠금화면을 쓸어 올린 뒤: 홈 화면에서 채팅 앱에 배지를 보여 주고 눌러 보라고만 제안
+  function invite(){flush();badge();$('.launch .ap[data-k="chat"]')?.classList.add('cue');window.IX?.tip('단톡방에 안 읽은 메시지가 와 있어요 · 채팅 앱을 눌러 보세요')}
+  async function start(){if(started)return openFree();started=true;flush();$('.launch .ap.cue')?.classList.remove('cue');
     phase='first';window.ST?.pickup(now());show();
     // 읽으면 바로 "1"이 사라지고 친구들이 알아챔
     await wait(650);await say(pickOne([0,1,3]),'오 읽었다 ㅋㅋ');
@@ -229,10 +232,10 @@ window.CHAT=(()=>{
   /* ---------- 홈 화면 배지, 앱 열기 ---------- */
   function badge(){const s=$('.launch .ap[data-k="chat"] span');if(!s)return;s.querySelector('.lbadge')?.remove();const n=unread();if(n)s.insertAdjacentHTML('beforeend',`<b class="lbadge">${n}</b>`)}
   addEventListener('ix:launcher',()=>{videoName();badge()});
-  addEventListener('ix:launch',e=>{if(e.detail==='chat')openFree()});
+  addEventListener('ix:launch',e=>{if(e.detail==='chat')started?openFree():start()});
   // 발표 세션(?s=코드)이면 이름 창이 닫힌 뒤(collect.js가 CHAT.wake() 호출)에 알림을 하나씩 쌓기 시작. 아니면 바로.
   let woke=false;const wake=()=>{if(woke)return;woke=true;wakeInit()};
   if(!String(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'')){document.addEventListener('DOMContentLoaded',wake);if(document.readyState!=='loading')wake()}
 
-  return {wake,snd:SND,ICON,videoName,ignoreMins,ignore,start,open:openFree,close,isOpen:()=>open,onPick,onSkip,resultExtra,
+  return {wake,snd:SND,ICON,videoName,ignoreMins,ignore,start,invite,open:openFree,close,isOpen:()=>open,onPick,onSkip,resultExtra,
     received:()=>received.slice(),friend:i=>F[i],fav,ROOM,clk,get friendWatched(){return friendWatched}}})();
