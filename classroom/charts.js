@@ -1,4 +1,4 @@
-// 우리 반 피드 실험 · 차트 공통 코드 (발표 화면 screen.html + 결과 대시보드 report.html)
+// 14기 피드 실험 · 차트 공통 코드 (발표 화면 screen.html + 결과 대시보드 report.html)
 // - drawFlow: 1→5번째 선택 흐름(앨루비얼). 글자 모양은 CSS 클래스 대신 SVG 속성으로 넣어서
 //   PNG로 저장할 때도 똑같이 나옵니다.
 // - svgToPng: SVG 프레임 → 2배 PNG (SVG → 이미지 → 캔버스)

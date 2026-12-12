@@ -1,4 +1,4 @@
-// 우리 반 피드 실험 · 공통 코드 (참가자 화면 index.html + 발표 화면 screen.html)
+// 14기 피드 실험 · 공통 코드 (참가자 화면 index.html + 발표 화면 screen.html)
 // - 주제·색, 추천 규칙(도입부 prototypes/intro와 같은 규칙), 편향 지수, 닉네임
 // - 저장소: Firebase Realtime Database 또는 로컬 모드(BroadcastChannel + localStorage)
 import { firebaseConfig } from './firebase-config.js';

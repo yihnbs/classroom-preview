@@ -845,7 +845,7 @@ function showResult(){
     3:['반쯤 넘어간 사람','절반 넘게 한 주제로 흘러갔어요. 조금만 더 보면 피드가 굳어요.','#d99a1e'],
     2:['줏대 있는 서핑러','주제를 자주 갈아탔어요. 추천에 쉽게 끌려가지 않아요.','#2f9e6e'],
     1:['다양한 주제에 관심이 많은 탐색가!','5개 모두 다른 주제. 알고리즘이 당신을 쉽게 못 맞혀요.','#2f6fd9']})[Math.min(5,top)]||['','',''];
-  // 발표 세션(?s=코드)으로 들어왔을 때만: 우리 반 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
+  // 발표 세션(?s=코드)으로 들어왔을 때만: 14기 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
   const q=new URLSearchParams(location.search),sc=String(q.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
   const dash=sc?`classroom/screen.html?s=${sc}&view${q.has('local')?'&local':''}`:'';
   const sheet=document.createElement('div');sheet.className='sheet';
