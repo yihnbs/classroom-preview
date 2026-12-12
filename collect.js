@@ -50,8 +50,8 @@ window.COLLECT=(()=>{
     document.body.appendChild(ov);setTimeout(()=>inp.focus(),50);
     f.querySelector('.h').innerHTML=`이름(또는 닉네임)과 고른 영상이 발표 화면에 표시돼요. 비워 두면 <b style="color:#fff">${m.E(nick)}</b> 같은 익명 닉네임으로 참여해요.`;
     store=await m.openStore();return m});
-  ready.catch(e=>{if(!S){state='off';info('classroom/shared.js가 없어 세션 모드를 끕니다.',e&&e.message||e)}});
-  const leave=()=>{ov.remove();setTimeout(()=>document.querySelector('#go')?.focus({preventScroll:true}),0)};
+  ready.catch(e=>{if(!S){state='off';info('classroom/shared.js가 없어 세션 모드를 끕니다.',e&&e.message||e);window.CHAT?.wake?.()}});
+  const leave=()=>{ov.remove();window.CHAT?.wake?.();setTimeout(()=>document.querySelector('#go')?.focus({preventScroll:true}),0)};
   const giveUp=msg=>{state='off';btn.disabled=false;btn.textContent='그냥 체험하기';err.textContent=msg;err.hidden=false;f.onsubmit=ev=>{ev.preventDefault();leave()}};
   f.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;btn.disabled=true;btn.textContent='연결 중…';err.hidden=true;
     try{

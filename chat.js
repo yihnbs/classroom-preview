@@ -224,7 +224,9 @@ window.CHAT=(()=>{
   function badge(){const s=$('.launch .ap[data-k="chat"] span');if(!s)return;s.querySelector('.lbadge')?.remove();const n=unread();if(n)s.insertAdjacentHTML('beforeend',`<b class="lbadge">${n}</b>`)}
   addEventListener('ix:launcher',()=>{videoName();badge()});
   addEventListener('ix:launch',e=>{if(e.detail==='chat')openFree()});
-  document.addEventListener('DOMContentLoaded',wakeInit);if(document.readyState!=='loading')wakeInit();
+  // 발표 세션(?s=코드)이면 이름 창이 닫힌 뒤(collect.js가 CHAT.wake() 호출)에 알림을 하나씩 쌓기 시작. 아니면 바로.
+  let woke=false;const wake=()=>{if(woke)return;woke=true;wakeInit()};
+  if(!String(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'')){document.addEventListener('DOMContentLoaded',wake);if(document.readyState!=='loading')wake()}
 
-  return {ICON,videoName,ignoreMins,ignore,start,open:openFree,close,isOpen:()=>open,onPick,onSkip,resultExtra,
+  return {wake,ICON,videoName,ignoreMins,ignore,start,open:openFree,close,isOpen:()=>open,onPick,onSkip,resultExtra,
     received:()=>received.slice(),friend:i=>F[i],fav,ROOM,clk,get friendWatched(){return friendWatched}}})();
