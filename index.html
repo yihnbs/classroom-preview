@@ -36,6 +36,8 @@ svg{width:22px;height:22px;flex:none}
 .skip{border-radius:99px;padding:6px 13px;background:#0006;font-size:13px;font-weight:500;white-space:nowrap;backdrop-filter:blur(6px)}
 #tip{position:fixed;z-index:44;top:52px;left:50%;transform:translateX(-50%);background:#000a;backdrop-filter:blur(8px);padding:6px 14px;border-radius:99px;font-size:13px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
 #tip:empty{opacity:0}
+.sndbtn{position:fixed;top:50px;right:14px;z-index:45;color:#fff;border:0;cursor:pointer;width:34px;height:34px;padding:0;display:grid;place-items:center}
+.sndbtn svg{width:18px;height:18px}.sndbtn .x{display:none}.sndbtn[aria-pressed="true"] .x{display:inline}.sndbtn[aria-pressed="true"] .w{display:none}
 /* eyelids */
 #eye{position:fixed;inset:0;z-index:30;pointer-events:none}
 #eyetxt{position:fixed;inset:0;z-index:31;display:grid;place-items:center;font:300 28px/1.2 var(--pd);letter-spacing:-.01em;color:#ffd9c2;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -268,6 +270,7 @@ body.focus.fside #tip{top:50%;left:16px;transform:translateY(-50%);white-space:n
   <button class="skip" id="skip">건너뛰기</button>
 </header>
 <div id="tip"></div>
+<button class="skip sndbtn" id="sndbtn" type="button" aria-pressed="false" aria-label="소리 끄기" title="소리 끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="x" d="M3 3l18 18"/></svg></button>
 
 <section class="intro" id="intro" aria-label="기상 화면">
   <div class="wk">
@@ -355,7 +358,7 @@ const cv=$('#c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
-const S=new THREE.Scene();
+const S=new THREE.Scene();S.background=new THREE.Color('#f7b08a');   // 창밖 어느 각도로 봐도 검게 비지 않게 아침 하늘색으로 채움
 const cam=new THREE.PerspectiveCamera(62,1,.03,80);S.add(cam);
 const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?80:58;cam.updateProjectionMatrix()};
 addEventListener('resize',size);size();
@@ -366,7 +369,8 @@ const flat={edge:false};const basic=c=>new THREE.MeshBasicMaterial({color:c});co
 for(let i=0;i<12;i++)box(.5,.05,6,i%2?'#c98f5a':'#ba7f4c',-2.75+i*.5,-.05,0,S,{edge:false,cast:false});
 box(6,.05,6,'#f6f1e7',0,3,0,S,{edge:false,cast:false});
 const WALL='#a9d3c9',BACK='#f3d9a6';
-box(.1,3,6,WALL,-3.05,0,0,S,flat);box(.1,3,6,WALL,3.05,0,0,S,flat);box(6,3,.1,WALL,0,0,3.05,S,flat);
+box(.1,3,6,WALL,-3.05,0,0,S,flat);box(.1,3,6,WALL,3.05,0,0,S,flat);box(6,3,.1,'#6f9c91',0,0,3.05,S,flat);   // 문 쪽 벽은 창문 햇빛을 정면으로 받아서 더 어두운 색으로 맞춤
+
 box(2.6,3,.1,BACK,-1.7,0,-3.05,S,flat);box(1.6,3,.1,BACK,2.2,0,-3.05,S,flat);box(1.8,1,.1,BACK,.5,0,-3.05,S,flat);box(1.8,.6,.1,BACK,.5,2.4,-3.05,S,flat);
 box(6,.1,.04,'#fff',0,0,-2.99,S,flat);box(.04,.1,6,'#fff',-2.99,0,0,S,flat);box(.04,.1,6,'#fff',2.99,0,0,S,flat);
 for(const x of[-.4,.5,1.4])box(.07,1.4,.14,'#fff',x,1,-3.0);
@@ -379,8 +383,18 @@ for(const[x,z,w,h,c]of[[-.8,-6,1.2,1.6,'#e8d7c0'],[.9,-7,1.4,2.4,'#d6c3e0'],[2.6
 for(const[x,z]of[[0,-4.6],[1.8,-5],[-1.6,-5.2],[3.4,-4.8],[5.2,-5.4]]){box(.18,.7,.18,'',x,-1.1,z,S,out('#7a5236'));box(.8,.8,.8,'',x,-.5,z,S,out('#4f9a4a'))}
 const clouds=[];for(const[x,y,z]of[[-1,3.2,-11],[2.5,4,-12],[6,3.4,-11.5],[9,4.4,-12.5]]){const g=new THREE.Group();box(1.6,.4,.5,'',0,0,0,g,out('#fff'));box(.9,.35,.5,'',.2,.35,0,g,out('#fff'));g.position.set(x,y,z);S.add(g);clouds.push(g)}
 box(1.5,.35,2.3,'#8a5a3b',-2.25,0,-1.85);box(1.4,.2,2.2,'#fbfaf6',-2.25,.35,-1.85);
-box(1.46,.14,1.55,'#3d6fd1',-2.25,.53,-1.45);box(1.47,.02,.2,'#f2f2f2',-2.25,.665,-2.1);
-box(.9,.16,.42,'#fff',-2.25,.55,-2.62);box(1.5,1,.1,'#8a5a3b',-2.25,0,-3.0);
+/* 이불: 사람이 안에 누워 있는 모양(가슴·엉덩이·한쪽 무릎 세움·발끝), 옆과 발치로 늘어진 자락, 가슴께 접힌 끝단 */
+{const C1='#3d6fd1',C2='#4a7be0',C3='#3463c2',soft={edge:false};
+  box(1.5,.1,1.62,C1,-2.25,.53,-1.42,S,soft);                       // 덮은 판
+  box(.06,.3,1.62,C3,-1.47,.33,-1.42,S,soft);box(1.5,.3,.06,C3,-2.25,.33,-.6,S,soft);   // 침대 옆·발치로 늘어진 자락
+  box(.66,.12,.72,C2,-2.2,.63,-1.86,S,soft);box(.5,.06,.56,C2,-2.2,.75,-1.86,S,soft);   // 가슴·배
+  box(.62,.11,.38,C1,-2.2,.63,-1.36,S,soft);                        // 엉덩이
+  box(.24,.1,.6,C2,-2.36,.63,-.98,S,soft);box(.22,.06,.16,C2,-2.36,.73,-.78,S,soft);   // 쭉 뻗은 다리·발끝
+  box(.28,.2,.34,C2,-2.04,.63,-1.12,S,soft);box(.22,.08,.22,C2,-2.04,.83,-1.12,S,soft);box(.24,.1,.3,C1,-2.04,.63,-.82,S,soft);   // 세운 무릎
+  box(1.5,.13,.2,'#e9eef8',-2.25,.6,-2.2,S,soft);                    // 접힌 끝단
+  const k=box(.42,.07,.32,C3,-1.72,.63,-2.0,S,soft);k.rotation.y=.35;   // 구겨진 모서리
+}
+box(.9,.16,.42,'#fff',-2.25,.55,-2.62);box(.8,.06,.34,'#fff',-2.25,.71,-2.62,S,{edge:false});box(1.5,1,.1,'#8a5a3b',-2.25,0,-3.0);
 box(.6,.55,.5,'#a8744f',-1.15,0,-2.7);box(.5,.18,.03,'#94643f',-1.15,.24,-2.44);
 box(.14,.04,.14,'#333',-.98,.55,-2.86);box(.03,.3,.03,'#333',-.98,.59,-2.86);
 const shade=box(.24,.18,.24,'',-.98,.85,-2.86,S,{mat:new THREE.MeshStandardMaterial({color:'#ffd48a',emissive:'#ffb347',emissiveIntensity:.6})});
@@ -401,6 +415,36 @@ box(2.4,.02,1.7,'#f4a259',.3,0,.1,S,{edge:false,cast:false});box(2,.022,1.3,'#ff
 box(.36,.36,.36,'#d1603d',2.55,0,-2.6);[[0,.36,0,.3],[.1,.62,.05,.22],[-.08,.78,-.04,.18],[.05,.95,0,.14]].forEach(([x,y,z,s])=>box(s,s,s,'#4f9a4a',2.55+x,y,-2.6+z));
 box(.66,.86,.03,'#fff',-1.05,1.25,-2.99);box(.5,.32,.035,'#2fbf4f',-1.05,1.68,-2.99);box(.5,.22,.035,'#ef7d57',-1.05,1.36,-2.99);
 box(.9,2.1,.06,'#b07a4f',-1.6,0,2.98);box(.06,.06,.06,'#ffd84a',-1.25,1,2.94);box(.6,.06,.6,'#fff',0,2.94,0);
+
+/* ---------- 둘러보면 보이는 곳: 왼쪽 벽·문 쪽 벽·바닥 소품 (전부 상자로 만든 블록 스타일) ---------- */
+// 왼쪽 벽(침대 위): 액자 3개, 꼬마전구 줄, 벽 선반, 옷걸이
+[[-2.45,1.45,.42,.5,'#4dabf7'],[-1.85,1.6,.32,.32,'#ffd84a'],[-1.3,1.38,.36,.46,'#ef7d57']].forEach(([z,y,w,h,c])=>{box(.03,h,w,'#fff',-2.985,y,z);box(.035,h-.08,w-.08,c,-2.98,y+.04,z,S,flat)});
+const bulbM=new THREE.MeshStandardMaterial({color:'#fff3c4',emissive:'#ffcf6b',emissiveIntensity:1.2});
+for(let i=0;i<14;i++){const z=-2.9+i*.2,y=2.25-Math.sin(i/13*Math.PI)*.16;box(.035,.05,.035,'',-2.97,y,z,S,{mat:bulbM,edge:false,cast:false})}
+box(.26,.04,1.1,'#8a5a3b',-2.87,1.55,.55);box(.16,.2,.16,'#d1603d',-2.87,1.59,.2);box(.2,.2,.2,'#4f9a4a',-2.87,1.79,.2);
+[['#3d6fd1',.24],['#f2a900',.2],['#e85d4a',.26],['#9b6bd6',.22]].forEach(([c,h],i)=>box(.2,h,.07,c,-2.87,1.59,.6+i*.09));
+box(.06,.06,.7,'#6b4a33',-2.96,1.85,1.75);box(.12,.75,.48,'#7b8cff',-2.9,1.05,1.65);box(.1,.12,.3,'#5f6fe0',-2.89,1.68,1.65);box(.1,.55,.3,'#f3d9a6',-2.91,1.25,2.05);
+// 문 쪽 벽: 문 포스터·스위치, 전신 거울, 옷장, 빨래 바구니, 12월 달력
+box(.5,.68,.02,'#ffe14a',-1.6,1.15,2.94);box(.4,.22,.022,'#e85d4a',-1.6,1.5,2.935);box(.4,.12,.022,'#3d6fd1',-1.6,1.25,2.935);
+box(.08,.12,.02,'#fff',-.98,1.1,2.985);
+box(.52,1.55,.04,'#d9a066',-.55,.25,2.965);box(.44,1.45,.02,'',-.55,.3,2.94,S,{mat:new THREE.MeshStandardMaterial({color:'#cfe6ee',roughness:.15,metalness:.3}),edge:false,cast:false});
+box(1.3,2.2,.6,'#e6d2b5',.6,0,2.68);box(.02,2.1,.02,'#8a5a3b',.6,.05,2.375);box(1.3,.04,.02,'#8a5a3b',.6,1.95,2.375);
+box(.03,.22,.03,'#6b4a33',.52,.95,2.36);box(.03,.22,.03,'#6b4a33',.68,.95,2.36);box(.3,.3,.3,'#c98f5a',.35,2.2,2.7);box(.36,.2,.28,'#f4a259',.85,2.2,2.72);
+box(.46,.42,.42,'#c9b38f',1.75,0,2.62);box(.4,.12,.36,'#ef7d57',1.75,.42,2.62);box(.2,.08,.3,'#4dabf7',1.65,.52,2.6);
+const calC=document.createElement('canvas');calC.width=200;calC.height=240;{const g=calC.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,200,240);g.fillStyle='#e85d4a';g.fillRect(0,0,200,48);
+  g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('12월',100,35);g.font='16px sans-serif';
+  for(let d=1;d<=31;d++){const k=d+1,x=18+(k%7)*27.5,y=78+Math.floor(k/7)*32;   // 2026년 12월 1일 = 화요일
+    if(d===19){g.strokeStyle='#e85d4a';g.lineWidth=3;g.beginPath();g.arc(x,y-5,13,0,Math.PI*2);g.stroke()}
+    g.fillStyle=d===19?'#e85d4a':k%7===0?'#e85d4a':'#333';g.fillText(d,x,y)}}
+const calT=new THREE.CanvasTexture(calC);calT.encoding=THREE.sRGBEncoding;
+const cal=new THREE.Mesh(new THREE.PlaneGeometry(.5,.6),new THREE.MeshBasicMaterial({map:calT}));cal.rotation.y=Math.PI;cal.position.set(1.95,1.65,2.975);S.add(cal);
+// 책상 옆 벽 메모판, 의자에 걸친 후드티, 머그컵, 가방, 침대 위 곰 인형, 슬리퍼
+box(.03,.55,.62,'#c98f5a',2.985,1.15,.15);[['#ffe14a',-.05,.15],['#ff9fb2',.2,.08],['#63e6be',.08,-.15],['#4dabf7',.3,-.12]].forEach(([c,y,z])=>box(.02,.12,.12,c,2.965,1.3+y,.15+z,S,flat));
+box(.1,.4,.5,'#9b6bd6',1.55,.68,-1.45);
+box(.08,.1,.08,'#fff',2.5,.81,-.95);
+box(.36,.48,.2,'#2b3a67',1.45,0,-.45);box(.26,.18,.04,'#3d4f8a',1.45,.12,-.34);
+box(.2,.18,.14,'#c98f5a',-2.72,.67,-2.35);box(.16,.15,.13,'#c98f5a',-2.72,.85,-2.35);[-.06,.06].forEach(d=>box(.05,.05,.05,'#a8744f',-2.72+d,1.0,-2.35));
+[[-1.45,-.3],[-1.22,-.22]].forEach(([x,z])=>box(.12,.05,.27,'#ff9fb2',x,0,z));
 const cc=document.createElement('canvas');cc.width=256;cc.height=104;const cx=cc.getContext('2d');const ct=new THREE.CanvasTexture(cc);ct.encoding=THREE.sRGBEncoding;
 box(.7,.3,.05,'#1d1d1f',2.2,2.03,-2.99);const clockFace=new THREE.Mesh(new THREE.PlaneGeometry(.62,.24),new THREE.MeshBasicMaterial({map:ct}));clockFace.position.set(2.2,2.18,-2.96);S.add(clockFace);
 // light shaft + dust
@@ -509,25 +553,79 @@ const ALARM=(()=>{let ac=null,tm=null,out=null;
   return {start(){if(tm||file||!on())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}tryFile(['assets/alarm.mp3','assets/alarm.m4a'])},
     stop(){if(file){const a=file;file=null;a.onerror=null;let v=a.volume;const f=setInterval(()=>{v-=.1;if(v<=0){clearInterval(f);a.pause()}else a.volume=v},40)}
       if(!tm)return;clearInterval(tm);tm=null;try{const g=out;g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>g.disconnect(),600)}catch(e){}}}})();
+/* 소리 끄기/켜기 (건너뛰기 아래): 알람·단톡 알림음 모두. 설정은 이 브라우저에 기억 */
+const sndOn=()=>{try{return localStorage.getItem('ix:snd')!=='0'}catch(e){return true}};
+const sndBtn=$('#sndbtn');const sndLabel=()=>{const on=sndOn(),t=on?'소리 끄기':'소리 켜기';sndBtn.setAttribute('aria-label',t);sndBtn.title=t;sndBtn.setAttribute('aria-pressed',String(!on))};sndLabel();
+sndBtn.onclick=()=>{const on=!sndOn();try{localStorage.setItem('ix:snd',on?'1':'0')}catch(e){}if(window.CHAT?.snd)CHAT.snd.on=on;
+  if(!on)ALARM.stop();else if(ringing&&(state==='lie'||state==='sit'))ALARM.start();sndLabel()};
 $('#go').onclick=async()=>{
   const it=$('#intro');if(!it||it.classList.contains('snoozing'))return;
   ALARM.start();
   wakeM=mins;it.remove();state='lie';
   await eyeTo(.35,900);await eyeTo(.08,260);await eyeTo(.7,800);await eyeTo(.25,180);await eyeTo(1,1000);
-  cta('폰 알람이 울려요 · 화면을 끌어서 방을 둘러볼 수 있어요','일어나기',wake)};
+  cta(`폰 알람이 울려요 · ${matchMedia('(pointer:fine)').matches?'마우스를 누른 채 끌면':'화면을 끌면'} 방을 둘러볼 수 있어요`,'일어나기',wake)};
 async function wake(){
   cta();state='move';await tweenCam(POSE.sit,RM?100:1900,.22,UP);
   state='sit';setStep(1);cta('울리는 폰을 직접 눌러도 돼요','폰 집기',grab)}
 async function grab(){
-  if(state!=='sit')return;state='move';cta();ringing=false;phone.rotation.z=0;ALARM.stop();
+  if(state!=='sit')return;state='move';cta();ringing=false;phone.rotation.z=0;
   await tweenCam(POSE.toPhone,800);
   cam.updateMatrixWorld();cam.attach(phone);
   const p0=phone.position.clone(),q0=phone.quaternion.clone(),q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));
   await Promise.all([anim(700,k=>{const e=ease(k);phone.position.lerpVectors(p0,V(0,-.06,-.26),e);phone.quaternion.copy(q0).slerp(q1,e)}),tweenCam(POSE.hold,800)]);
   phone.visible=false;cv.style.filter='blur(2.5px) brightness(.78)';
   if(innerWidth<600&&!focus)setFocus(true);document.body.classList.add('held');fbtn.hidden=false;
-  renderLauncher();$('#hold').classList.add('on');state='phone';setStep(2);window.CHAT?CHAT.start():tipYT()}
+  renderLauncher();$('#hold').classList.add('on');state='phone';setStep(2);await phoneLock();window.CHAT?CHAT.start():tipYT()}
 const tipYT=()=>tip('ebuTuoY 앱을 눌러 열어 보세요');
+/* 폰을 집으면: ① 알람 화면에서 '중단'을 직접 누름 → ② 잠금화면(밤새 쌓인 단톡 알림) → ③ 위로 쓸어 올리면 잠금 해제 → 단톡방 */
+{const st=document.createElement('style');st.textContent=`
+.lockx{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;padding:44px 16px 0;color:#fff;touch-action:none;
+  background:radial-gradient(120% 70% at 30% 0%,#ffb27a 0%,#d4684a 38%,#5b2a3c 75%,#2a1628 100%);transition:transform .38s cubic-bezier(.3,.8,.3,1),opacity .38s}
+.lockx .ld{margin-top:34px;font-size:19px;font-weight:600;opacity:.92}
+.lockx .lt{font-size:96px;font-weight:700;letter-spacing:-2px;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums}
+.lockx .al{margin-top:auto;margin-bottom:40px;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.lockx .al b{font-size:22px}.lockx .al small{font-size:15px;opacity:.8;margin-top:-8px}
+.lockx .stop{width:100%;height:64px;border:0;border-radius:32px;background:#ff9f0a;color:#1c1c1e;font:700 21px var(--pf);cursor:pointer;animation:lkp 1.2s ease-in-out infinite}
+.lockx .snz{width:100%;height:56px;border:0;border-radius:28px;background:#ffffff30;color:#fff;font:600 18px var(--pf);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@keyframes lkp{50%{transform:scale(1.03)}}
+.lockx .nl{width:100%;margin-top:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.lockx .nc{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:20px;background:#ffffff2e;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);text-align:left;color:#fff;border:0;font:inherit;width:100%;cursor:pointer}
+.lockx .nc .fav{flex:none}.lockx .nc div{flex:1;min-width:0}.lockx .nc b{font-size:14px}.lockx .nc small{float:right;font-size:12px;opacity:.75}
+.lockx .nc p{margin:1px 0 0;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lockx .nc em{display:block;font-style:normal;font-size:12px;opacity:.75}
+.lockx .more{font-size:13px;opacity:.8;text-align:center}
+.lockx .up{margin-bottom:12px;font-size:14px;opacity:.85;display:flex;flex-direction:column;align-items:center;gap:2px;animation:lku 1.6s ease-in-out infinite}
+@keyframes lku{50%{transform:translateY(-7px)}}`;document.head.appendChild(st)}
+function phoneLock(){return new Promise(done=>{
+  const sc=$('.screen');const lt=sc.classList.contains('lt');sc.classList.remove('lt');
+  const el=document.createElement('div');el.className='lockx';sc.insertBefore(el,sc.querySelector('.homebar'));
+  const wp=getComputedStyle(sc).backgroundImage;if(wp&&wp!=='none')el.style.backgroundImage=wp;   // 홈 화면과 같은 배경화면
+  const date='12월 19일 토요일';
+  // ① 알람
+  el.innerHTML=`<div class="ld">${date}</div><div class="lt">${hm(mins)}</div>
+    <div class="al"><b>알람</b><small>토요일 아침</small><button class="snz" type="button">다시 알림</button><button class="stop" type="button">중단</button></div>`;
+  tip('폰에서 알람을 꺼 보세요');
+  const snz=el.querySelector('.snz');snz.onclick=()=>{snz.textContent='오늘은 다시 알림 없이 일어나 볼까요?';snz.disabled=true};
+  el.querySelector('.stop').onclick=()=>{ALARM.stop();lock()};
+  // ② 잠금화면 → ③ 위로 쓸어 올리기
+  function lock(){
+    const ms=(window.CHAT?.received?.()||[]).slice().reverse(),room=window.CHAT?.ROOM||'단톡방';
+    const fav=i=>window.CHAT?.fav?CHAT.fav(i,'rd'):'';const nm=i=>window.CHAT?.friend?.(i)?.n||'친구';
+    const ago=a=>{const d=Math.round(mins+T0-a);return d<1?'지금':d+'분 전'};
+    el.innerHTML=`<div class="ld">${date}</div><div class="lt">${hm(mins)}</div>
+      <div class="nl">${ms.slice(0,3).map(m=>`<button class="nc" type="button">${fav(m.w)}<div><b>${nm(m.w)}</b><small>${ago(m.at)}</small><em>${room}</em><p></p></div></button>`).join('')}
+      ${ms.length>3?`<div class="more">${room} 알림 ${ms.length-3}개 더</div>`:''}</div>
+      <div class="up"><span>⌃</span>위로 쓸어 올려서 열기</div>`;
+    el.querySelectorAll('.nc p').forEach((p,i)=>p.textContent=ms[i].t);   // 대사는 글자로만 넣음
+    tip('화면을 위로 쓸어 올려 보세요');
+    let y0=null,dy=0,k=1,t0=null;const born=Date.now();
+    const open=()=>{el.style.transform='translateY(-100%)';el.style.opacity='0';tip('');
+      setTimeout(()=>{el.remove();if(lt)sc.classList.add('lt');done()},380)};
+    el.addEventListener('pointerdown',e=>{if(Date.now()-born<300)return;t0=e.target;y0=e.clientY;dy=0;k=sc.getBoundingClientRect().width/390;el.style.transition='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
+    el.addEventListener('pointermove',e=>{if(y0==null)return;if(e.pointerType==='mouse'&&!e.buttons){up();return}dy=Math.min(0,(e.clientY-y0)/k);el.style.transform=`translateY(${dy}px)`});
+    const up=()=>{if(y0==null)return;y0=null;el.style.transition='';if(dy<-90)open();else{el.style.transform='';if(dy>-6&&t0?.closest?.('.nc'))open()}};
+    el.addEventListener('pointerup',up);addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{y0=null;el.style.transition='';el.style.transform=''});
+    el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='Enter')open()});el.focus({preventScroll:true})}
+})}
 
 /* ---------- phone app (real videos) ---------- */
 const app=$('#app');const MAXP=5;
@@ -685,7 +783,7 @@ function handoff(){
   try{localStorage.setItem('ebutuoy.intro',JSON.stringify(rec))}catch(e){}
   location.href=EBT_MAIN}
 if(EBT_MAIN)addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // 뒤로 가기로 돌아오면 dive 상태 대신 처음부터
-$('#skip').onclick=()=>{$('#intro')?.remove();eye(1);goMain()};
+$('#skip').onclick=()=>{ALARM.stop();document.querySelector('.lockx')?.remove();$('#intro')?.remove();eye(1);goMain()};
 window.IX={T0,get mins(){return mins},get wakeM(){return wakeM},setTime,get POOL(){return POOL},TOPIC,thumb:yt,get picks(){return picks},MAXP,get busy(){return busy},
   pick:(v,s)=>pickVideo(v,s),tip,tipYT,pause:()=>{try{player&&document.contains(player.getIframe())&&player.pauseVideo()}catch(e){}},
   home:()=>{if(busy||!$('#hold').classList.contains('on'))return;stopPlayer();renderLauncher();tipYT()},
@@ -698,13 +796,31 @@ $('#again').onclick=()=>location.reload();
 const ray=new THREE.Raycaster(),pv=new THREE.Vector2();let mx=0,my=0;
 const hitPhone=e=>{pv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1));ray.setFromCamera(pv,cam);return ray.intersectObject(phone,true).length>0};
 /* 둘러보기: 누운 채·앉은 채로 화면을 끌면(마우스·터치) 고개를 돌림. 좌우 ±100°, 위아래 -35°~+45° */
-let yaw=0,pitch=0,drag=null,moved=0;const canLook=()=>state==='sit'||state==='lie';
+let yaw=0,pitch=0,tyaw=0,tpitch=0,hyaw=0,hpitch=0,drag=null,moved=0;const canLook=()=>state==='sit'||state==='lie';
+// 마우스를 움직이면 살짝(최대 약 35°, 가운데는 거의 그대로) 따라보고, 누른 채 끌거나(마우스) 손가락으로 끌면 크게(좌우 ±100°) 둘러봄
+const curve=v=>Math.sign(v)*Math.pow(Math.max(0,Math.abs(v)-.15)/.85,1.5);
 cv.style.touchAction='none';
 cv.addEventListener('pointerdown',e=>{if(!canLook())return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};moved=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
-  if(drag&&e.pointerId===drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-    const k=2.6/Math.max(innerWidth,600);yaw=Math.max(-1.75,Math.min(1.75,yaw-dx*k));pitch=Math.max(-.6,Math.min(.78,pitch+dy*k))}
-  cv.style.cursor=drag?'grabbing':state==='sit'&&hitPhone(e)?'pointer':canLook()?'grab':''});
+  if(drag&&e.pointerId===drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(moved>60)lookedAround();
+    const k=2.6/Math.max(innerWidth,600);tyaw=Math.max(-1.75,Math.min(1.75,tyaw-dx*k));tpitch=Math.max(-.55,Math.min(.7,tpitch+dy*k))}
+  if(e.pointerType==='mouse'&&canLook()){hyaw=curve(mx)*.6;hpitch=-curve(my)*.3;if(Math.abs(hyaw)>.25)lookedAround()}
+  cv.style.cursor=drag&&moved>8?'grabbing':state==='sit'&&hitPhone(e)?'pointer':canLook()?'grab':''});
+/* 둘러보기 시작하면 위쪽에 알림 팝업 "휴대폰을 집어 보세요" (누르면 다음 단계로). 한 번 뜨면 8초 동안은 다시 안 뜸 */
+const nudge=document.createElement('button');nudge.type='button';nudge.className='nudge';document.body.appendChild(nudge);
+{const st=document.createElement('style');st.textContent=`.nudge{position:fixed;left:50%;top:58px;z-index:40;transform:translate(-50%,-140%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .3s;
+  display:flex;align-items:center;gap:10px;padding:11px 18px 11px 12px;border:0;border-radius:18px;background:rgba(30,30,32,.86);color:#fff;font:600 15px/1.3 var(--pf,system-ui);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px #0006;cursor:pointer;white-space:nowrap}
+  .nudge.on{transform:translate(-50%,0);opacity:1}.nudge i{width:26px;height:26px;border-radius:7px;background:#ffd84a;display:grid;place-items:center;font-style:normal;font-size:15px}
+  .nudge small{display:block;font-weight:400;font-size:12px;color:#c4c4c8}`;document.head.appendChild(st)}
+let lookT=0,nudgeAt=-1e9,nudgeTm=0;
+const hideNudge=()=>{nudge.classList.remove('on');clearTimeout(nudgeTm)};
+function lookedAround(){if(!lookT)lookT=Date.now()}
+setInterval(()=>{if(!canLook()){hideNudge();lookT=0;return}
+  if(lookT&&Date.now()-lookT>1500&&Date.now()-nudgeAt>8000){lookT=0;nudgeAt=Date.now();
+    nudge.innerHTML=`<i>📱</i><span>휴대폰을 집어 보세요<small>${state==='lie'?'알람이 계속 울리고 있어요 · 눌러서 일어나기':'침대 옆 탁자 위에서 울리고 있어요 · 눌러서 집기'}</small></span>`;
+    nudge.classList.add('on');clearTimeout(nudgeTm);nudgeTm=setTimeout(hideNudge,4500)}},300);
+nudge.onclick=()=>{hideNudge();if(state==='lie')wake();else if(state==='sit')grab()};
 const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('click',e=>{if(moved>8)return;if(state==='sit'&&hitPhone(e))grab()});
 const clock=new THREE.Clock(),L=new THREE.Vector3();
@@ -713,7 +829,9 @@ function loop(){
   if(ringing){const on=Math.sin(t*3)>0;scrM.emissiveIntensity=on?.7+.6*Math.abs(Math.sin(t*8)):.35;phoneLight.intensity=on?.5:.1;phone.rotation.z=on&&!RM?Math.sin(t*70)*.04:0}else phoneLight.intensity=0;
   clouds.forEach((c,i)=>{if(!RM)c.position.x+=.0015*(1+i*.3);if(c.position.x>12)c.position.x=-4});
   if(!RM){const a=dG.attributes.position;for(let i=0;i<dN;i++){a.array[i*3+1]+=Math.sin(t*.5+i)*.0004;a.array[i*3]+=Math.cos(t*.3+i)*.0003}a.needsUpdate=true}
-  if(!canLook()){yaw*=.88;pitch*=.88}   // 움직이는 중에는 정면으로 천천히 되돌림
+  if(!canLook()){tyaw=tpitch=hyaw=hpitch=0}   // 일어나거나 폰을 집는 동안에는 정면으로 천천히 되돌림
+  const ty=Math.max(-1.75,Math.min(1.75,tyaw+hyaw)),tp=Math.max(-.6,Math.min(.75,tpitch+hpitch));
+  yaw+=(ty-yaw)*.05;pitch+=(tp-pitch)*.05;if(Math.abs(yaw)+Math.abs(pitch)<1e-4)yaw=pitch=0;
   L.copy(look);
   if(yaw||pitch){const d=L.clone().sub(cam.position),r=d.length();let a=Math.atan2(d.x,-d.z)+yaw,b=Math.asin(Math.max(-1,Math.min(1,d.y/r)))+pitch;
     b=Math.max(-1.3,Math.min(1.3,b));L.set(cam.position.x+r*Math.cos(b)*Math.sin(a),cam.position.y+r*Math.sin(b),cam.position.z-r*Math.cos(b)*Math.cos(a))}

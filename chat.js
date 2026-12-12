@@ -228,5 +228,5 @@ window.CHAT=(()=>{
   let woke=false;const wake=()=>{if(woke)return;woke=true;wakeInit()};
   if(!String(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'')){document.addEventListener('DOMContentLoaded',wake);if(document.readyState!=='loading')wake()}
 
-  return {wake,ICON,videoName,ignoreMins,ignore,start,open:openFree,close,isOpen:()=>open,onPick,onSkip,resultExtra,
+  return {wake,snd:SND,ICON,videoName,ignoreMins,ignore,start,open:openFree,close,isOpen:()=>open,onPick,onSkip,resultExtra,
     received:()=>received.slice(),friend:i=>F[i],fav,ROOM,clk,get friendWatched(){return friendWatched}}})();

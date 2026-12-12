@@ -8,7 +8,7 @@ window.GES=(()=>{
   const sc=$('.screen');if(!sc)return {};
   const W=390,H=844,TOP=44,BOT=34;
   const pt=e=>{const r=sc.getBoundingClientRect(),k=r.width/W;return {x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}};
-  const ready=()=>$('#hold')?.classList.contains('on')&&window.IX&&!IX.busy&&!$('#eyetxt')?.classList.contains('on')&&!$('.splash');
+  const ready=()=>$('#hold')?.classList.contains('on')&&window.IX&&!IX.busy&&!$('#eyetxt')?.classList.contains('on')&&!$('.splash')&&!$('.lockx');
   let g=null,suppress=false;
   sc.addEventListener('pointerdown',e=>{
     if(e.button>0||!ready()||panel)return;const p=pt(e);
