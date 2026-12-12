@@ -510,8 +510,9 @@ S.add(new THREE.AmbientLight(0xffffff,.12));
 const T0=window.DAY?DAY.T0:430;let mins=0,bat=100,wakeM=0;
 const fmt=m=>{const x=T0+Math.round(m);return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 const C3=a=>new THREE.Color(a);const SKY=[C3('#f7a982'),C3('#ffd9a8'),C3('#9fd6ff')],SUNC=[C3('#ffb27a'),C3('#fff0d0')];
+let dirty=true;   // 3D 방을 다시 그려야 하는지(loop 참고)
 function setTime(m){
-  mins=m;if(window.DAY){const D=DAY.light(m);
+  mins=m;dirty=true;if(window.DAY){const D=DAY.light(m);
   const h=(T0+m)/60,night=Math.max(0,Math.min(1,(h-19.2)/1.3)),lit=Math.max(0,Math.min(1,(h-17.6)/1.4)),dusk=Math.max(0,1-Math.abs(h-18)/1.3);
   skyPaint(D.sky,D.hz||D.sky);sun.color.copy(D.sun);sun.intensity=D.sunI;sunM.material.color.copy(D.disc);
   const sx=h<19?-1.6+(h-9.5)*.5:-1.2+(h-19)*.45;sunM.position.set(sx,D.discY,-13);sunM.rotation.z=h<19?0:.785;   // 해는 마름모 없이 네모, 달은 45도 돌린 모양
@@ -917,7 +918,12 @@ nudge.onclick=()=>{hideNudge();if(state==='lie')wake();else if(state==='sit')gra
 const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('click',e=>{if(moved>8)return;if(state==='sit'&&hitPhone(e))grab()});
 const clock=new THREE.Clock(),L=new THREE.Vector3();
+// 폰을 든 동안엔 뒤 방이 흐리게 깔린 배경일 뿐이라, 바뀔 때(시간이 흐름·창 크기 변경)만 다시 그림.
+// 매 프레임 흐린 캔버스를 다시 그리면 컴퓨터에서 폰 화면 층이 버벅이며 배경화면과 겹쳐 보이는 일이 있었음
+const redraw=()=>{dirty=true};addEventListener('resize',redraw);
 function loop(){
+  if(document.body.classList.contains('held')&&state!=='skip'&&!dirty){requestAnimationFrame(loop);return}
+  dirty=false;
   const t=clock.getElapsedTime();
   if(ringing){const on=Math.sin(t*3)>0;scrM.emissiveIntensity=on?.7+.6*Math.abs(Math.sin(t*8)):.35;phoneLight.intensity=on?.5:.1;phone.rotation.z=on&&!RM?Math.sin(t*70)*.04:0}else phoneLight.intensity=0;
   clouds.forEach((c,i)=>{if(!RM)c.position.x+=.0015*(1+i*.3);if(c.position.x>12)c.position.x=-4});
