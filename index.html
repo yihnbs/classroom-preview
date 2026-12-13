@@ -262,8 +262,9 @@ body:has(.main.on) .hud .brand,body:has(.main.on) #skip,body:has(.main.on) #sndb
 .pdock.mini{top:auto;bottom:var(--navh,66px);display:flex;align-items:center;height:58px;background:#212121;border-top:1px solid #303030;box-shadow:0 -4px 14px #0006}
 .pdock.mini .pv{flex:none;height:58px;width:103px;aspect-ratio:auto}
 .pdock.mini .pdn{display:none}
-/* 영상 위 투명한 막: 플레이어(iframe)가 입력을 다 가져가서, 끌어내리기·휠은 이 막이 받음. 아래 46px(재생 막대)는 비워 둠. 탭 = 재생/일시정지 */
-.pgrab{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:1;touch-action:none;cursor:grab}.pgrab:active{cursor:grabbing}
+/* 영상 위 투명한 막: 플레이어(iframe)가 입력을 다 가져가서, 끌어내리기·휠은 이 막이 받음. 탭 = 재생/일시정지.
+   가운데 띠만 덮음: 위 44px(제목·소리·자막·설정 톱니)와 아래 62px(재생 막대·시간·공유·전체 화면)는 비워서 유튜브 버튼이 그대로 눌림 */
+.pgrab{position:absolute;left:0;right:0;top:44px;bottom:62px;z-index:1;touch-action:none;cursor:grab}.pgrab:active{cursor:grabbing}
 .pgrab i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#0008 center/26px no-repeat;opacity:0;transition:opacity .3s}
 .pgrab i.on{opacity:1;transition:none}
 .pdock.mini .pgrab{display:none}.pdn{z-index:2}
@@ -822,17 +823,33 @@ function minimize(){if(busy||pmode!=='full')return;clearTimeout(hintT);$('.shint
   tip(`영상은 아래에서 계속 재생돼요 · 홈에서 다른 영상을 골라도 돼요 ${pickTip()}`)}
 function expand(){if(busy||pmode!=='mini'||!cur)return;renderWatch()}
 pdock.querySelector('.pdn').onclick=minimize;
-// 영상 위에서 끌어내리기(마우스·손가락)와 휠/트랙패드로 아래로 쓸기 → 작게. 거의 안 움직이고 떼면 탭 = 재생/일시정지
-{const g=pdock.querySelector('.pgrab'),ic=g.querySelector('i');let y0=null,dy=0,moved=0,wsum=0,wT=0;
+// 끌어내리기 공통: 손을 따라 내려오다가 60px을 넘으면 손을 떼지 않아도 바로 쑥 내려가며 작게(commit).
+// 덜 끌고 떼면 제자리로. 버튼을 안 누른 채 움직이거나 입력을 놓치면(캡처 해제 등) 즉시 끝내서 '계속 쥐고 있는' 상태가 안 남게.
+const PULL=60;
+function dragger(){
+  let y0=null,dy=0,moved=0,done=false;
   const k=()=>($('.screen').getBoundingClientRect().width/390)||1,vw=()=>app.querySelector('.view');
-  const set=t=>{[vw(),pdock].forEach(el=>{if(!el)return;el.classList.add('drag');el.classList.remove('snap');el.style.transform=t>0?`translateY(${t}px)`:''})};
-  g.addEventListener('pointerdown',e=>{if(pmode!=='full'||busy)return;y0=e.clientY;dy=0;moved=0;try{g.setPointerCapture(e.pointerId)}catch(_){}});
-  g.addEventListener('pointermove',e=>{if(y0==null)return;dy=(e.clientY-y0)/k();moved=Math.max(moved,Math.abs(dy));if(dy>6)set(dy*.7)});
-  const end=()=>{if(y0==null)return;y0=null;[vw(),pdock].forEach(el=>el&&el.classList.remove('drag'));
-    if(moved<6){let st=-1;try{st=player.getPlayerState();st===1?player.pauseVideo():player.playVideo()}catch(_){}   // 탭: 재생/일시정지 + 가운데 아이콘 잠깐
-      ic.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(st===1?PLAY:PAUSE)}")`;ic.classList.add('on');setTimeout(()=>ic.classList.remove('on'),350);return}
-    if(dy>90){const v=vw();if(v)v.style.transform='';minimize()}else[vw(),pdock].forEach(el=>{if(!el)return;el.classList.add('snap');el.style.transform=''})};
-  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  const els=()=>[vw(),pdock].filter(Boolean);
+  const set=t=>els().forEach(el=>{el.classList.add('drag');el.classList.remove('snap');el.style.transform=t>0?`translateY(${t}px)`:''});
+  const snap=()=>els().forEach(el=>{el.classList.remove('drag');el.classList.add('snap');el.style.transform=''});
+  const commit=()=>{done=true;y0=null;els().forEach(el=>{el.classList.remove('drag');el.classList.add('snap');el.style.transform='translateY(180px)'});
+    setTimeout(()=>{els().forEach(el=>{el.classList.remove('snap');el.style.transform=''});minimize()},170)};
+  return {
+    get active(){return y0!=null},get moved(){return moved},get dragged(){return moved>6},
+    start(y){if(pmode!=='full'||busy)return;y0=y;dy=0;moved=0;done=false},
+    move(y){if(y0==null)return false;dy=(y-y0)/k();moved=Math.max(moved,Math.abs(dy));
+      if(dy>=PULL){commit();return true}
+      if(dy>6){set(dy*.8);return true}if(moved>6)set(0);return false},
+    end(){if(y0==null)return false;y0=null;if(!done&&moved>6)snap();return true},   // true = 끌기 상태였음
+    cancel(){if(y0==null)return;y0=null;if(!done)snap()}}}
+// 영상 위(투명한 막): 끌어내리기 + 휠/트랙패드 + 탭(재생/일시정지)
+{const g=pdock.querySelector('.pgrab'),ic=g.querySelector('i'),d=dragger();let wsum=0,wT=0;
+  g.addEventListener('pointerdown',e=>{d.start(e.clientY);try{g.setPointerCapture(e.pointerId)}catch(_){}});
+  g.addEventListener('pointermove',e=>{if(!d.active)return;if(e.pointerType==='mouse'&&!e.buttons)return d.cancel();d.move(e.clientY)});
+  g.addEventListener('pointerup',()=>{const was=d.active,moved=d.moved;d.end();if(!was||moved>=6)return;
+    let st=-1;try{st=player.getPlayerState();st===1?player.pauseVideo():player.playVideo()}catch(_){}   // 탭: 재생/일시정지 + 가운데 아이콘 잠깐
+    ic.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(st===1?PLAY:PAUSE)}")`;ic.classList.add('on');setTimeout(()=>ic.classList.remove('on'),350)});
+  ['pointercancel','lostpointercapture'].forEach(t=>g.addEventListener(t,()=>d.cancel()));
   // 휠·트랙패드: 영상 위에서는 스크롤할 게 없으니, 위든 아래든 한 번 쓸면(짧은 시간에 80 넘게) 작게.
   // (맥 트랙패드 '자연스러운 스크롤'은 손가락을 아래로 쓸면 음수, 마우스 휠을 아래로 굴리면 양수라 둘 다 받음)
   g.addEventListener('wheel',e=>{if(pmode!=='full'||busy)return;e.preventDefault();const now=performance.now();if(now-wT>400)wsum=0;wT=now;
@@ -841,21 +858,17 @@ pdock.querySelector('.ptap').onclick=expand;pdock.querySelector('.pm').onclick=e
 pdock.querySelector('.pp').onclick=()=>{try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){}setTimeout(syncPP,150)};
 pdock.querySelector('.px').onclick=()=>{stopPlayer();tip(`보고 싶은 영상을 골라 보세요 ${pickTip()}`)};
 // 끌어내리기: 맨 위까지 올라가 있는 상태에서 아래로 90px 넘게 끌면 작게. 마우스는 pointer, 손가락은 touch 이벤트
+// 아래 목록(맨 위까지 올라가 있을 때)에서 끌어내리기: 마우스는 pointer, 손가락은 touch 이벤트(목록 스크롤과 함께 쓰려고)
 function pullDown(view){
-  const wf=view.querySelector('.wf');if(!wf)return;let y0=null,dy=0,dragged=false;
-  const k=()=>($('.screen').getBoundingClientRect().width/390)||1;
-  const move=y=>{if(y0==null)return false;dy=(y-y0)/k();if(dy<=6||wf.scrollTop>0){if(dragged)set(0);return false}
-    dragged=true;set(dy*.7);return true};
-  const set=t=>{[view,pdock].forEach(el=>{el.classList.add('drag');el.classList.remove('snap');el.style.transform=t?`translateY(${t}px)`:''})};
-  const end=()=>{if(y0==null)return;y0=null;[view,pdock].forEach(el=>el.classList.remove('drag'));
-    if(dragged&&dy>90){view.style.transform='';minimize()}else{[view,pdock].forEach(el=>{el.classList.add('snap');el.style.transform=''})}
-    setTimeout(()=>{dragged=false},0)};
-  wf.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&wf.scrollTop<=0){y0=e.clientY;dy=0;try{wf.setPointerCapture(e.pointerId)}catch(_){}}});
-  wf.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')move(e.clientY)});wf.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
-  wf.addEventListener('touchstart',e=>{if(wf.scrollTop<=0){y0=e.touches[0].clientY;dy=0}},{passive:true});
-  wf.addEventListener('touchmove',e=>{if(move(e.touches[0].clientY))e.preventDefault()},{passive:false});
-  wf.addEventListener('touchend',end);wf.addEventListener('touchcancel',end);
-  view.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault()}},true)}   // 끌다가 놓은 자리의 영상이 눌리지 않게
+  const wf=view.querySelector('.wf');if(!wf)return;const d=dragger();let block=false;
+  wf.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&wf.scrollTop<=0){d.start(e.clientY);try{wf.setPointerCapture(e.pointerId)}catch(_){}}});
+  wf.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!d.active)return;if(!e.buttons)return d.cancel();d.move(e.clientY)});
+  wf.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;block=d.dragged;d.end();setTimeout(()=>{block=false},0)});
+  ['pointercancel','lostpointercapture'].forEach(t=>wf.addEventListener(t,e=>{if(e.pointerType==='mouse')d.cancel()}));
+  wf.addEventListener('touchstart',e=>{if(wf.scrollTop<=0)d.start(e.touches[0].clientY)},{passive:true});
+  wf.addEventListener('touchmove',e=>{if(d.active&&wf.scrollTop<=0&&d.move(e.touches[0].clientY))e.preventDefault()},{passive:false});
+  wf.addEventListener('touchend',()=>{block=d.dragged;d.end();setTimeout(()=>{block=false},0)});wf.addEventListener('touchcancel',()=>d.cancel());
+  view.addEventListener('click',e=>{if(block){e.stopPropagation();e.preventDefault()}},true)}   // 끌다가 놓은 자리의 영상이 눌리지 않게
 function renderWatch(){
   app.innerHTML=`<div class="view"><div class="player"></div>
   <div class="wf"><div class="wt"><b>${E(cur.t)}</b><small>조회수 ${fmtV(cur.v)} · ${ago(cur.d)} · #${E(TOPIC[cur.tp][0])} #${E(cur.sb)}</small></div>
