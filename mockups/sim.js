@@ -30,7 +30,7 @@ window.SIM = (() => {
       const from = p.lv;
       p.run = same ? p.run + 1 : 1; p.lv = Math.min(5, p.run);
       p.tp = tp; p.picks.push(tp); p.at = now; p.next = now + rnd(2600, 6800);
-      if (p.picks.length >= p.goal) p.done = true;
+      if (p.picks.length >= p.goal || p.run >= 5) p.done = true;   // 실제 규칙처럼 5번 연속이면 그 자리에서 끝
       listeners.forEach(f => f({ type: 'pick', p, from, to: p.lv, run: p.run, tp }));
     }
     const done = people.every(p => p.done);

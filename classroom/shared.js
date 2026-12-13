@@ -204,6 +204,7 @@ export function simulatePerson(pool) {
     else if (nNew && Math.random() < curious) v = list[list.length - 1 - Math.floor(Math.random() * nNew)];
     else v = list[Math.floor(Math.random() * Math.min(5, list.length))];
     applyPick(st, v);
+    const P = st.picks, n = P.length; if (n >= MINP && P.slice(-MINP).every(q => q.tp === P[n - 1].tp)) break;   // 5번 연속이면 그 자리에서 끝(실제 체험과 같은 규칙)
     if (i < total - 1) list = nextList(pool, st);
   }
   return st.picks;
