@@ -921,7 +921,7 @@ async function finish(why){
   if(stopped)return;stopped=true;busy=true;clearTimeout(hintT);$('.shint')?.remove();app.querySelector('.stopb')?.remove();
   window.CHAT?.close?.();try{player&&player.pauseVideo()}catch(e){}tip('');
   const late=T0+mins>=1440?'새벽 ':'';
-  $('#eyetxt').innerHTML=`<div>${late}${fmt(mins)}, 폰을 내려놓았어요<small>${why==='host'?'발표자가 실험을 마감했어요':why==='streak'?`같은 주제(${TOPIC[picks[picks.length-1].tp][0]})를 5번 연속 봤어요`:why==='cap'?`영상 ${picks.length}개 · 오늘은 여기까지`:`영상 ${picks.length}개를 보고 그만 보기를 눌렀어요`}</small></div>`;
+  $('#eyetxt').innerHTML=`<div>${late}${fmt(mins)}, 폰을 내려놓았어요<small>${why==='host'?'발표자가 실험을 마감했어요':why==='streak'?`같은 주제(${TOPIC[picks[picks.length-1].tp][0]})를 5번 연속 봤어요`:why==='cap'?`영상 ${picks.length}개 동안 한 번도 알고리즘에 안 갇혔어요`:`영상 ${picks.length}개를 보고 그만 보기를 눌렀어요`}</small></div>`;
   await eyeTo(0,450);$('#eyetxt').classList.add('on');await wait(1300);stopPlayer();
   $('#eyetxt').classList.remove('on');await eyeTo(1,500);eye(1);
   showResult();busy=false;window.CHAT?.onStop?.(picks);window.COLLECT?.onStop?.(picks)}
@@ -961,12 +961,15 @@ function showResult(){
     3:['반쯤 넘어간 사람','같은 주제를 3번 연속. 조금만 더 보면 피드가 굳어요.','#d99a1e'],
     2:['줏대 있는 서핑러','같은 주제는 2번까지만. 추천에 쉽게 끌려가지 않아요.','#2f9e6e'],
     1:['다양한 주제에 관심이 많은 탐색가!','같은 주제를 한 번도 이어 보지 않았어요. 알고리즘이 당신을 쉽게 못 맞혀요.','#2f6fd9']})[Math.min(5,run)]||['','',''];
+  // 상한(20개)까지 가는 동안 한 번도 5번 연속에 빠지지 않은 사람 = 알고리즘을 벗어난 서퍼(특별 카드)
+  const surfer=N>=CAPP;
+  const ptype=surfer?['알고리즘을 벗어난 서퍼',`영상 ${N}개를 보는 동안 한 번도 같은 주제에 5번 연속 빠지지 않았어요. 파도를 골라 타는 사람!`,'#0e8f8a']:pt;
   // 발표 세션(?s=코드)으로 들어왔을 때만: 14기 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
   const q=new URLSearchParams(location.search),sc=String(q.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
   const dash=sc?`classroom/screen.html?s=${sc}&view${q.has('local')?'&local':''}`:'';
   const sheet=document.createElement('div');sheet.className='sheet';
   sheet.innerHTML=`<div class="grab"></div><h3>오늘 스크린 타임 · 12월 19일 토요일</h3><h2>오늘 영상 <b>${N}개</b>를 봤고<br>같은 주제를 최대 <b>${run}번</b> 연속 봤어요</h2>
-  <div class="ptype" style="--pc:${pt[2]}"><span class="pn">${run}<small>연속</small></span><div><b>${pt[0]}</b><small>${pt[1]}</small></div></div>
+  <div class="ptype" style="--pc:${ptype[2]}"><span class="pn">${surfer?`${N}<small>개 완주</small>`:`${run}<small>연속</small>`}</span><div><b>${ptype[0]}</b><small>${ptype[1]}</small></div></div>
   <div class="box"><div class="stime">${h?h+'시간 ':''}${m}분<small>${fmt(wakeM)}에 깨서 ${T0+mins>=1440?'새벽 ':''}${fmt(mins)}까지</small></div>
   <div class="sbar">${Object.entries(cnt).map(([k,n])=>`<i style="flex:${n};background:${TOPIC[k][1]}"></i>`).join('')}</div>
   <div class="legend">${Object.entries(cnt).map(([k,n])=>`<span style="--a:${TOPIC[k][1]}">${TOPIC[k][0]} ${n}편</span>`).join('')}</div></div>
