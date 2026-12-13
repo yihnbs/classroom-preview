@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 A · 진짜 계단 · 14기 피드 실험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#fbf1e6;font-family:Pretendard,system-ui,sans-serif;color:#2a2320}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  .top{position:fixed;left:40px;top:30px;right:40px;display:flex;align-items:flex-start;gap:24px;pointer-events:none}
+  .ttl{font-size:15px;font-weight:700;letter-spacing:.2px;color:#8a6f5c;display:flex;align-items:center;gap:8px}
+  .live{display:inline-flex;align-items:center;gap:6px;background:#e8573f;color:#fff;border-radius:99px;padding:3px 10px 3px 8px;font-size:12px;font-weight:800;letter-spacing:.6px}
+  .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  h1{margin:8px 0 0;font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-1px}
+  h1 em{font-style:normal;color:#e8573f}
+  .stats{margin-left:auto;display:flex;gap:10px}
+  .stat{background:#fffaf4cc;border:1px solid #f0dfcc;border-radius:16px;padding:10px 16px;text-align:center;min-width:64px}
+  .stat b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat small{font-size:12px;color:#8a6f5c}
+  .ticker{position:fixed;left:40px;right:40px;bottom:26px;display:flex;gap:10px;overflow:hidden;pointer-events:none;flex-direction:row-reverse;justify-content:flex-end}
+  .ev{flex:none;display:flex;align-items:center;gap:8px;background:#fffaf4;border:1px solid #f0dfcc;border-radius:99px;padding:8px 14px 8px 10px;font-size:15px;box-shadow:0 4px 14px #a0785014;animation:evin .45s cubic-bezier(.2,.9,.3,1.2)}
+  .ev .dot{width:12px;height:12px;border-radius:4px}
+  .ev b{font-weight:700}.ev .up{color:#e8573f;font-weight:800}.ev .dn{color:#5a9b7a;font-weight:700}
+  @keyframes evin{from{opacity:0;transform:translateX(-30px) scale(.9)}}
+  .tag{position:fixed;right:40px;top:110px;font-size:12px;color:#b39a86}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <div>
+    <div class="ttl">14기 피드 실험 <span class="live"><i></i>LIVE</span></div>
+    <h1 id="hl">곧 시작해요</h1>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sN">0</b><small>참가</small></div>
+    <div class="stat"><b id="sG">0</b><small>고르는 중</small></div>
+    <div class="stat"><b id="sD">0</b><small>끝냄</small></div>
+  </div>
+</div>
+<div class="tag">시안 A · 가짜 참가자 30명</div>
+<div class="ticker" id="tk"></div>
+<script src="sim.js"></script>
+<script>
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W, H, DPR, G;   // G: 계단 배치 값
+const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 연속'];
+// 계단 색: 올라갈수록 따뜻하고 진해짐(5번 연속 = 경고색)
+const FRONT = ['#eadfd2', '#ecdcc6', '#eccbb0', '#ebb595', '#e99777', '#e8674f'];
+const TOPC = ['#f6efe6', '#f7ecdc', '#f6e1cd', '#f4d2bb', '#f2bea6', '#f19a83'];
+const SIDE = ['#dccfc0', '#dfcdb5', '#dfba9e', '#dea383', '#dc8667', '#cf5641'];
+
+function layout() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const D = Math.min(W * .2, H * .36);                 // 계단 깊이
+  const KX = .26, KY = .52;   // 위에서 더 내려다보게: 윗면이 넓게 보이고 뒤 칸에 덜 가려짐                             // 깊이 방향 기울기(오른쪽 위로)
+  const sw = (W * .9 - D * KX) / 6;                     // 칸 너비(바닥 + 계단 5칸)
+  const sh = (H * .5 - D * KY) / 5;                    // 칸 높이
+  G = { D, KX, KY, sw, sh, ox: W * .04 + sw, oy: H * .87 };
+}
+const P = (x, z, d) => [G.ox + x + d * G.KX, G.oy - z - d * G.KY];
+function poly(pts, fill, stroke) { cx.beginPath(); pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath(); cx.fillStyle = fill; cx.fill(); if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = 1; cx.stroke() } }
+
+// 칸 L의 위 판(바닥 L=0 포함): x 범위와 높이
+const span = L => ({ x0: (L - 1) * G.sw, x1: L * G.sw, z: L * G.sh });
+function drawBlock(L, count) {
+  const { x0, x1, z } = span(L), D = G.D;
+  if (L === 0) {   // 바닥 판(대기)
+    poly([P(x0, 0, 0), P(x1, 0, 0), P(x1, 0, D), P(x0, 0, D)], '#f3e9dd', '#e6d8c8');
+  } else {
+    poly([P(x0, 0, 0), P(x1, 0, 0), P(x1, z, 0), P(x0, z, 0)], FRONT[L]);            // 앞면
+    poly([P(x0, z, 0), P(x1, z, 0), P(x1, z, D), P(x0, z, D)], TOPC[L]);              // 윗면
+    poly([P(x1, 0, 0), P(x1, 0, D), P(x1, z, D), P(x1, z, 0)], SIDE[L]);              // 오른쪽 면
+    cx.strokeStyle = '#ffffff70'; cx.lineWidth = 1.2; cx.beginPath(); const a = P(x0, z, 0), b = P(x1, z, 0); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
+  }
+  // 앞면 글자: 칸 이름 + 인원
+  const [fx, fy] = P((x0 + x1) / 2, L ? Math.max(z * .5, 30) : 0, 0);
+  cx.textAlign = 'center';
+  if (L) {
+    cx.fillStyle = L === 5 ? '#fff' : '#6b4a36';
+    cx.font = `800 ${Math.round(G.sw * .2)}px Pretendard`; cx.fillText(count, fx, fy + 4);
+    cx.font = `700 ${Math.round(Math.max(12, G.sw * .075))}px Pretendard`; cx.fillText(LABEL[L], fx, fy + 4 + G.sw * .1);
+  } else {
+    cx.fillStyle = '#a08b78'; cx.font = '600 13px Pretendard'; cx.fillText(`${LABEL[0]} · ${count}명`, fx, fy + 22);
+  }
+}
+
+// 사람 위치: 칸 위에서 도착 순서대로 줄 세움
+function slot(L, k, n) {
+  const { x0 } = span(L), D = G.D, usableW = G.sw * .86, usableD = D * .74;
+  let cols = Math.max(2, Math.round(Math.sqrt(n * usableW / usableD))), rows = Math.ceil(n / cols);
+  const col = k % cols, row = Math.floor(k / cols);
+  const x = x0 + G.sw * .08 + (col + .5) * usableW / cols + (row % 2 ? usableW / cols * .25 : 0);
+  const d = D * .86 - (rows === 1 ? usableD / 2 : row * usableD / Math.max(1, rows - 1));
+  return { x, z: span(L).z, d, s: Math.max(.8, Math.min(1.35, 8 / Math.max(cols, rows * 1.3))) };
+}
+
+const A = new Map();   // 사람별 화면 상태 {sx, sy, hop:{t0,from,to}, s}
+const sparks = [];
+function charAt(p, sx, sy, s, alpha = 1) {
+  const c = p.tp ? SIM.TOPICS[p.tp][1] : '#c9bcae';
+  cx.save(); cx.globalAlpha = alpha;
+  cx.fillStyle = '#5a3c2a22'; cx.beginPath(); cx.ellipse(sx + 2 * s, sy, 10 * s, 3.6 * s, 0, 0, 7); cx.fill();   // 그림자
+  const bw = 13 * s, bh = 15 * s, k = 5 * s;
+  // 몸(작은 블록)
+  poly([[sx - bw / 2, sy], [sx + bw / 2, sy], [sx + bw / 2, sy - bh], [sx - bw / 2, sy - bh]], c);
+  poly([[sx + bw / 2, sy], [sx + bw / 2 + k * .6, sy - k * .4], [sx + bw / 2 + k * .6, sy - bh - k * .4], [sx + bw / 2, sy - bh]], shade(c, -.18));
+  // 머리
+  const hy = sy - bh, hw = 11 * s;
+  poly([[sx - hw / 2, hy], [sx + hw / 2, hy], [sx + hw / 2, hy - hw], [sx - hw / 2, hy - hw]], '#f3cfae');
+  poly([[sx + hw / 2, hy], [sx + hw / 2 + k * .5, hy - k * .35], [sx + hw / 2 + k * .5, hy - hw - k * .35], [sx + hw / 2, hy - hw]], '#ddb38f');
+  poly([[sx - hw / 2, hy - hw * .72], [sx + hw / 2, hy - hw * .72], [sx + hw / 2 + k * .5, hy - hw - k * .35], [sx - hw / 2 + k * .5, hy - hw - k * .35], [sx - hw / 2, hy - hw]], '#3b2a22');
+  cx.fillStyle = '#3b2a22'; cx.fillRect(sx - hw * .22, hy - hw * .45, 1.6 * s, 1.8 * s); cx.fillRect(sx + hw * .12, hy - hw * .45, 1.6 * s, 1.8 * s);
+  // 이름표
+  const ty = hy - hw - 8 * s; cx.font = `700 ${Math.round(11.5 * Math.max(s, .8))}px Pretendard`;
+  const tw = cx.measureText(p.name).width + 10;
+  cx.fillStyle = p.lv === 5 ? '#e8573f' : '#fffaf4ee'; rr(sx - tw / 2, ty - 15, tw, 17, 8.5); cx.fill();
+  cx.fillStyle = p.lv === 5 ? '#fff' : '#4a382c'; cx.textAlign = 'center'; cx.fillText(p.name, sx, ty - 2.5);
+  cx.restore();
+}
+function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h) }
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * (1 + k)))); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})` }
+const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+
+SIM.on(e => {
+  if (e.type === 'reset') { A.clear(); document.getElementById('tk').innerHTML = ''; return }
+  const a = A.get(e.p.i); if (a) a.hop = { t0: performance.now(), fx: a.sx, fy: a.sy, up: e.to > e.from, layer: Math.max(e.from, e.to) };
+  if (e.to === 5) a && (a.spark = true);
+  const [nm, col] = SIM.TOPICS[e.tp], tk = document.getElementById('tk');
+  const el = document.createElement('div'); el.className = 'ev';
+  el.innerHTML = `<span class="dot" style="background:${col}"></span><b>${e.p.name}</b> → ${nm} · ${e.to > 1 ? `<span class="up">${e.to}번 연속 ↑</span>` : `<span class="dn">새 주제</span>`}`;
+  tk.prepend(el); while (tk.children.length > 6) tk.lastChild.remove();
+});
+
+function frame(now) {
+  SIM.tick(now);
+  cx.clearRect(0, 0, W, H);
+  const bg = cx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#fdf4e8'); bg.addColorStop(1, '#f1e6f5'); cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+  const ppl = SIM.people, by = [[], [], [], [], [], []];
+  ppl.forEach(p => by[p.lv].push(p));
+  by.forEach(l => l.sort((a, b) => a.at - b.at));
+  // 목표 위치 계산 + 이동(폴짝)
+  const layers = [[], [], [], [], [], []];
+  by.forEach((list, L) => list.forEach((p, k) => {
+    const s = slot(L, k, list.length), [tx, ty] = P(s.x, s.z, s.d);
+    let a = A.get(p.i); if (!a) { a = { sx: tx, sy: ty, s: s.s }; A.set(p.i, a) }
+    a.s += (s.s - a.s) * .1;
+    if (a.hop) {
+      const t = Math.min(1, (now - a.hop.t0) / 700), e = ease(t), arc = Math.sin(Math.PI * t) * (a.hop.up ? 70 : 30);
+      a.sx = a.hop.fx + (tx - a.hop.fx) * e; a.sy = a.hop.fy + (ty - a.hop.fy) * e - arc;
+      layers[a.hop.layer].push([p, a, s.d]);
+      if (t >= 1) { if (a.spark) { burst(tx, ty - 30); a.spark = false } a.hop = null }
+    } else {
+      a.sx += (tx - a.sx) * .12; a.sy += (ty - a.sy) * .12; layers[L].push([p, a, s.d]);
+    }
+  }));
+  // 칸 → 그 칸 사람(뒤에서 앞으로) 순서로 그려서, 오른쪽 높은 칸이 뒤쪽 사람을 자연스럽게 가림
+  for (let L = 0; L <= 5; L++) {
+    drawBlock(L, by[L].length);
+    layers[L].sort((a, b) => b[2] - a[2]).forEach(([p, a]) => charAt(p, a.sx, a.sy, a.s));
+  }
+  // 반짝임
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const q = sparks[i]; q.t += 1 / 60; if (q.t > 1) { sparks.splice(i, 1); continue }
+    q.x += q.vx; q.y += q.vy; q.vy += .05;
+    cx.save(); cx.globalAlpha = 1 - q.t; cx.fillStyle = q.c; cx.translate(q.x, q.y); cx.rotate(q.t * 4);
+    cx.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? q.r * .4 : q.r, a = k * Math.PI / 4; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r) } cx.fill(); cx.restore();
+  }
+  // 글자
+  const st = SIM.stats();
+  document.getElementById('sN').textContent = st.started;
+  document.getElementById('sG').textContent = st.started - st.done;
+  document.getElementById('sD').textContent = st.done;
+  document.getElementById('hl').innerHTML = st.started ? `${st.started}명 중 <em>${st.five}명</em>이 5번 연속 같은 주제를 보고 있어요` : '곧 시작해요';
+  requestAnimationFrame(frame);
+}
+function burst(x, y) { for (let i = 0; i < 16; i++) { const a = Math.random() * 7; sparks.push({ x, y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6 - 1.5, r: 4 + Math.random() * 4, t: 0, c: ['#ffd25e', '#ff8a6b', '#fff'][i % 3] }) } }
+addEventListener('resize', layout); layout(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

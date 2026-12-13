@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 B · 빨려 드는 소용돌이 · 14기 피드 실험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#080a16;font-family:Pretendard,system-ui,sans-serif;color:#eef0ff}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  .top{position:fixed;left:40px;top:30px;right:40px;display:flex;align-items:flex-start;gap:24px;pointer-events:none}
+  .ttl{font-size:15px;font-weight:700;color:#8f96c8;display:flex;align-items:center;gap:8px}
+  .live{display:inline-flex;align-items:center;gap:6px;background:#ff4d6d;color:#fff;border-radius:99px;padding:3px 10px 3px 8px;font-size:12px;font-weight:800;letter-spacing:.6px}
+  .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  h1{margin:8px 0 0;font-size:38px;line-height:1.25;font-weight:800;letter-spacing:-1px;max-width:700px;word-break:keep-all;text-wrap:balance}
+  h1 em{font-style:normal;color:#ff6b88;text-shadow:0 0 18px #ff4d6d88}
+  .stats{margin-left:auto;display:flex;gap:10px}
+  .stat{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:10px 16px;text-align:center;min-width:64px}
+  .stat b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat small{font-size:12px;color:#8f96c8}
+  .ticker{position:fixed;left:40px;right:40px;bottom:26px;display:flex;gap:10px;overflow:hidden;pointer-events:none;justify-content:flex-start}
+  .ev{flex:none;display:flex;align-items:center;gap:8px;background:#ffffff0f;border:1px solid #ffffff1f;border-radius:99px;padding:8px 14px 8px 10px;font-size:15px;animation:evin .45s cubic-bezier(.2,.9,.3,1.2)}
+  .ev .dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 10px currentColor}
+  .ev b{font-weight:700}.ev .up{color:#ff6b88;font-weight:800}.ev .dn{color:#7fe3c4;font-weight:700}
+  @keyframes evin{from{opacity:0;transform:translateX(-30px) scale(.9)}}
+  .legend{position:fixed;left:40px;top:150px;font-size:13px;color:#8f96c8;line-height:1.7;pointer-events:none}
+  .legend b{color:#cfd3f5}
+  .tag{position:fixed;right:40px;top:110px;font-size:12px;color:#5d6390}
+</style>
+</head>
+<body>
+<canvas id="trail"></canvas>
+<canvas id="over"></canvas>
+<div class="top">
+  <div>
+    <div class="ttl">14기 피드 실험 <span class="live"><i></i>LIVE</span></div>
+    <h1 id="hl">곧 시작해요</h1>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sN">0</b><small>참가</small></div>
+    <div class="stat"><b id="sG">0</b><small>고르는 중</small></div>
+    <div class="stat"><b id="sD">0</b><small>끝냄</small></div>
+  </div>
+</div>
+<div class="legend">점 하나 = 한 사람 · 색 = 지금 보는 주제<br>같은 주제를 <b>연속으로 고를수록 가운데로</b> 빨려 들어가요<br>다른 주제를 고르면 바깥으로 튕겨 나가요</div>
+<div class="tag">시안 B · 가짜 참가자 30명</div>
+<div class="ticker" id="tk"></div>
+<script src="sim.js"></script>
+<script>
+const tr = document.getElementById('trail'), tc = tr.getContext('2d');
+const ov = document.getElementById('over'), oc = ov.getContext('2d');
+let W, H, DPR, CX, CY, M;
+const RING = [.47, .39, .31, .23, .155, .085];   // 0 대기 ~ 5번 연속(가운데)
+const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 연속'];
+function layout() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  for (const c of [tr, ov]) { c.width = W * DPR; c.height = H * DPR; c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0) }
+  CX = W * .58; CY = H * .55; M = Math.min(W * .4, H * .42) / .47;   // 바깥 고리(.47M)가 화면 안에 들어오게
+  tc.fillStyle = '#080a16'; tc.fillRect(0, 0, W, H);
+}
+const S = new Map();   // 사람별 {a 각도, r 반지름, jit, fl 튕김}
+let pulse = 0, flash = [0, 0, 0, 0, 0, 0];
+SIM.on(e => {
+  if (e.type === 'reset') { S.clear(); document.getElementById('tk').innerHTML = ''; return }
+  const s = S.get(e.p.i);
+  if (s && e.to < e.from) s.fl = 1;          // 다른 주제 → 바깥으로 튕김
+  if (e.to === 5) pulse = 1;
+  flash[e.to] = 1;
+  const [nm, col] = SIM.TOPICS[e.tp], tk = document.getElementById('tk');
+  const el = document.createElement('div'); el.className = 'ev';
+  el.innerHTML = `<span class="dot" style="background:${col};color:${col}"></span><b>${e.p.name}</b> → ${nm} · ${e.to > 1 ? `<span class="up">${e.to}번 연속 · 안쪽으로</span>` : `<span class="dn">새 주제 · 바깥으로</span>`}`;
+  tk.prepend(el); while (tk.children.length > 6) tk.lastChild.remove();
+});
+function frame(now) {
+  SIM.tick(now);
+  // 잔상: 매 프레임 살짝 어둡게 덮어서 꼬리가 남게
+  tc.globalCompositeOperation = 'source-over'; tc.fillStyle = 'rgba(8,10,22,.16)'; tc.fillRect(0, 0, W, H);
+  oc.clearRect(0, 0, W, H);
+  // 가운데 핵(알고리즘)
+  pulse *= .96;
+  const core = oc.createRadialGradient(CX, CY, 0, CX, CY, M * (.1 + pulse * .05));
+  core.addColorStop(0, `rgba(255,120,150,${.85})`); core.addColorStop(.35, `rgba(255,77,109,${.35 + pulse * .3})`); core.addColorStop(1, 'rgba(255,77,109,0)');
+  oc.fillStyle = core; oc.beginPath(); oc.arc(CX, CY, M * (.055 + pulse * .035), 0, 7); oc.fill();
+  oc.fillStyle = '#fff'; oc.font = '800 15px Pretendard'; oc.textAlign = 'center'; oc.fillText('알고리즘', CX, CY + 5);
+  // 고리
+  const cnt = [0, 0, 0, 0, 0, 0]; SIM.people.forEach(p => cnt[p.lv]++);
+  for (let L = 0; L <= 5; L++) {
+    flash[L] *= .93; const r = RING[L] * M;
+    oc.strokeStyle = `rgba(160,170,255,${.1 + flash[L] * .35})`; oc.lineWidth = L === 5 ? 1.6 : 1; oc.setLineDash(L ? [] : [3, 6]);
+    oc.beginPath(); oc.arc(CX, CY, r, 0, 7); oc.stroke(); oc.setLineDash([]);
+    if (L) {   // 고리 이름표: 각 고리 꼭대기에 세로로 한 줄(서로 안 겹침)
+      const a = -Math.PI / 2, lx = CX + Math.cos(a) * r, ly = CY + Math.sin(a) * r;
+      oc.font = '700 13px Pretendard'; const t = `${LABEL[L]} ${cnt[L]}명`, w = oc.measureText(t).width + 16;
+      oc.fillStyle = L === 5 ? 'rgba(255,77,109,.9)' : 'rgba(20,24,52,.85)'; oc.beginPath(); oc.roundRect(lx - w / 2, ly - 12, w, 22, 11); oc.fill();
+      oc.fillStyle = L === 5 ? '#fff' : '#cfd3f5'; oc.fillText(t, lx, ly + 4);
+    }
+  }
+  // 사람
+  for (const p of SIM.people) {
+    let s = S.get(p.i);
+    if (!s) { s = { a: Math.random() * 7, r: RING[0] * M, jit: (Math.random() - .5) * .035, fl: 0 }; S.set(p.i, s) }
+    const target = (RING[p.lv] + s.jit * (p.lv ? 1 : 1.4)) * M + s.fl * M * .09;
+    s.fl *= .95; s.r += (target - s.r) * .045;
+    s.a += (.0022 + p.lv * .0016) * (M * .4 / Math.max(40, s.r));   // 안쪽일수록 빨리 돎
+    const x = CX + Math.cos(s.a) * s.r, y = CY + Math.sin(s.a) * s.r;
+    const col = p.tp ? SIM.TOPICS[p.tp][1] : '#5d6390', rad = 3.2 + p.lv * .55;
+    tc.globalCompositeOperation = 'lighter'; tc.fillStyle = col; tc.shadowColor = col; tc.shadowBlur = 14;
+    tc.beginPath(); tc.arc(x, y, rad, 0, 7); tc.fill(); tc.shadowBlur = 0;
+    // 이름(바깥쪽으로 살짝 띄워서)
+    const nx = CX + Math.cos(s.a) * (s.r + 14), ny = CY + Math.sin(s.a) * (s.r + 14);
+    oc.font = `${p.lv >= 4 ? 700 : 500} ${p.lv >= 4 ? 13 : 11}px Pretendard`; oc.fillStyle = p.lv === 5 ? '#ffd1db' : p.lv ? 'rgba(220,224,255,.7)' : 'rgba(140,146,190,.45)';
+    oc.fillText(p.name, nx, ny + 4);
+  }
+  const st = SIM.stats();
+  document.getElementById('sN').textContent = st.started;
+  document.getElementById('sG').textContent = st.started - st.done;
+  document.getElementById('sD').textContent = st.done;
+  document.getElementById('hl').innerHTML = st.started ? `${st.started}명 중 <em>${st.five}명</em>이 알고리즘 한가운데까지 빨려 들어갔어요` : '곧 시작해요';
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', layout); layout(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
