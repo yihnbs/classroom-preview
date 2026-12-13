@@ -120,6 +120,7 @@ window.CHAT=(()=>{
 
   /* ---------- 첫 대화: 폰을 집자마자 ---------- */
   const REPLIES=['나 이제 일어났다..','ㅇㅇ 방금 깸','(읽고 무시)'];
+  const ASKQ='@너 넌 피드에 뭐 뜸?';   // 첫 대화 마지막 질문(답장 버튼을 이 질문에 맞게 바꾸는 데 씀)
   let replyFn=null;
   function ask(opts,fn){choices=opts;replyFn=fn;foot()}
   async function reply(i){const c=choices?.[i];if(c==null)return;choices=null;foot();const fn=replyFn;replyFn=null;
@@ -183,8 +184,8 @@ window.CHAT=(()=>{
       if(R[3].mem)await say(3,pickOne([`${R[3].mem} 얼굴 미쳤음`,`${R[3].mem} 얼굴 ㄹㅇ 미쳤음`,`아니 ${R[3].mem} 얼굴 실화냐`]));
       await say(0,'같은 앱인데 다 딴 거 보네 ㅋㅋ');
       if(friendV){await say(3,`근데 이건 진짜 봐봐. 형이 보내준 건데 내 피드엔 절대 안 뜨는 거`);await say(3,'',{link:friendV})}
-      await say(2,'@너 넌 요즘 뭐 봄?');
-      scriptDone=true;
+      await say(2,ASKQ);
+      scriptDone=true;if(open)replyTo(log[log.length-1]);   // 질문 바로 아래에 답장 버튼
       if(open)window.IX?.tip(friendV?'친구가 보낸 링크를 눌러 보거나, ‹ 로 나가 보세요':'‹ 로 나가 보세요')});
   }
 
@@ -198,8 +199,14 @@ window.CHAT=(()=>{
     bannerT=setTimeout(()=>{b.classList.remove('on');setTimeout(()=>b.remove(),400)},5200)}
   async function openFree(){flush();const had=unread()>0,last=log[log.length-1],need=last&&last.w>=0&&lastReplyAt<log.length;show();window.IX?.tip('');
     if(had&&scriptDone){await wait(500);if(!open)return;await say(pickOne([0,1,2,3]),'오 읽었다 ㅋㅋ')}
-    if(need)
-      ask(['ㅋㅋ 그냥 뜨길래 봄','알고리즘이 이거만 줌','(읽고 무시)'],async i=>{if(i<2)await say(pickOne([0,1,2,3]),pickOne(['ㅋㅋ 인정','그게 알고리즘이지','나도 그럼 ㅋㅋ']))})}
+    if(need)replyTo(last)}
+  function replyTo(last){
+    // "넌 피드에 뭐 뜸?"에 답할 때는 질문에 맞는 답장: 아직 안 봤으면 "이제 켜 볼게", 봤으면 지금 보는 주제로
+    if(last.t===ASKQ){const P=window.IX?.picks||[],tp=P.length?P[P.length-1].tp:null;
+      if(!tp)return ask(['아직 안 봄 ㅋㅋ 이제 켜 볼게','몰라 맨날 바뀜','(읽고 무시)'],async i=>{if(i<2)await say(2,i===0?'뭐 뜨는지 알려줘 ㅋㅋ':'ㅋㅋ 그게 제일 무서운 거임')});
+      return ask([`요즘 ${tpName(tp)} 보는 중 ㅋㅋ`,'그냥 뜨는 거 봄','(읽고 무시)'],async i=>{if(i<2)await say(2,i===0?'ㅋㅋ 그거 한번 보면 계속 뜨지':'그게 알고리즘이지 ㅋㅋ')})}
+    // 그 밖의 말(고르는 동안 친구 반응 등)에는 공용 답장
+    ask(['ㅋㅋ 그냥 뜨길래 봄','알고리즘이 이거만 줌','(읽고 무시)'],async i=>{if(i<2)await say(pickOne([0,1,2,3]),pickOne(['ㅋㅋ 인정','그게 알고리즘이지','나도 그럼 ㅋㅋ']))})}
   function reaction(v,src,picks){const k=picks.length,prev=picks[k-2],own=F.find(f=>f.tp===v.tp);
     if(src==='friend')return [3,pickOne(['오 내가 보낸 거 봤네 ㅋㅋ 신기하지?','봤냐 ㅋㅋ 그거 은근 빠짐'])];
     // 분류 이름("경제", "엔터") 대신 채널 이름이나 친구끼리 쓸 법한 말로
