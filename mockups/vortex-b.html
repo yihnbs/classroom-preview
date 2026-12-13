@@ -44,7 +44,7 @@
   </div>
 </div>
 <div class="legend">점 하나 = 한 사람 · 색 = 지금 보는 주제<br>같은 주제를 <b>연속으로 고를수록 가운데로</b> 빨려 들어가요<br>다른 주제를 고르면 바깥으로 튕겨 나가요</div>
-<div class="tag">시안 B · 가짜 참가자 30명</div>
+<div class="tag" id="tag">시안 B · 가짜 참가자 30명</div>
 <div class="ticker" id="tk"></div>
 <script src="sim.js"></script>
 <script>
@@ -52,7 +52,7 @@ const tr = document.getElementById('trail'), tc = tr.getContext('2d');
 const ov = document.getElementById('over'), oc = ov.getContext('2d');
 let W, H, DPR, CX, CY, M;
 const RING = [.47, .39, .31, .23, .155, .085];   // 0 대기 ~ 5번 연속(가운데)
-const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 연속'];
+const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 이상'];
 function layout() {
   DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   for (const c of [tr, ov]) { c.width = W * DPR; c.height = H * DPR; c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0) }
@@ -69,7 +69,7 @@ SIM.on(e => {
   flash[e.to] = 1;
   const [nm, col] = SIM.TOPICS[e.tp], tk = document.getElementById('tk');
   const el = document.createElement('div'); el.className = 'ev';
-  el.innerHTML = `<span class="dot" style="background:${col};color:${col}"></span><b>${e.p.name}</b> → ${nm} · ${e.to > 1 ? `<span class="up">${e.to}번 연속 · 안쪽으로</span>` : `<span class="dn">새 주제 · 바깥으로</span>`}`;
+  el.innerHTML = `<span class="dot" style="background:${col};color:${col}"></span><b>${e.p.name}</b> → ${nm} · ${e.to > 1 ? `<span class="up">${e.run || e.to}번 연속 · 안쪽으로</span>` : `<span class="dn">새 주제 · 바깥으로</span>`}`;
   tk.prepend(el); while (tk.children.length > 6) tk.lastChild.remove();
 });
 function frame(now) {
@@ -120,6 +120,12 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 addEventListener('resize', layout); layout(); requestAnimationFrame(frame);
+</script>
+<!-- ?s=세션코드: 가짜 대신 실제 참가 기록으로 (classroom/live.js) -->
+<script type="module">
+const code = new URLSearchParams(location.search).get('s');
+if (code) import('../classroom/live.js').then(m => m.connect(code, window.SIM, { onStatus: t => { document.getElementById('tag').textContent = '시안 B · ' + t } }))
+  .catch(e => { console.warn(e); document.getElementById('tag').textContent = '시안 B · 연결 실패'; });
 </script>
 </body>
 </html>

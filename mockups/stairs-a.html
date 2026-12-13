@@ -40,13 +40,13 @@
     <div class="stat"><b id="sD">0</b><small>끝냄</small></div>
   </div>
 </div>
-<div class="tag">시안 A · 가짜 참가자 30명</div>
+<div class="tag" id="tag">시안 A · 가짜 참가자 30명</div>
 <div class="ticker" id="tk"></div>
 <script src="sim.js"></script>
 <script>
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
 let W, H, DPR, G;   // G: 계단 배치 값
-const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 연속'];
+const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 이상'];
 // 계단 색: 올라갈수록 따뜻하고 진해짐(5번 연속 = 경고색)
 const FRONT = ['#eadfd2', '#ecdcc6', '#eccbb0', '#ebb595', '#e99777', '#e8674f'];
 const TOPC = ['#f6efe6', '#f7ecdc', '#f6e1cd', '#f4d2bb', '#f2bea6', '#f19a83'];
@@ -131,7 +131,7 @@ SIM.on(e => {
   if (e.to === 5) a && (a.spark = true);
   const [nm, col] = SIM.TOPICS[e.tp], tk = document.getElementById('tk');
   const el = document.createElement('div'); el.className = 'ev';
-  el.innerHTML = `<span class="dot" style="background:${col}"></span><b>${e.p.name}</b> → ${nm} · ${e.to > 1 ? `<span class="up">${e.to}번 연속 ↑</span>` : `<span class="dn">새 주제</span>`}`;
+  el.innerHTML = `<span class="dot" style="background:${col}"></span><b>${e.p.name}</b> → ${nm} · ${e.to > 1 ? `<span class="up">${e.run || e.to}번 연속 ↑</span>` : `<span class="dn">새 주제</span>`}`;
   tk.prepend(el); while (tk.children.length > 6) tk.lastChild.remove();
 });
 
@@ -174,11 +174,17 @@ function frame(now) {
   document.getElementById('sN').textContent = st.started;
   document.getElementById('sG').textContent = st.started - st.done;
   document.getElementById('sD').textContent = st.done;
-  document.getElementById('hl').innerHTML = st.started ? `${st.started}명 중 <em>${st.five}명</em>이 5번 연속 같은 주제를 보고 있어요` : '곧 시작해요';
+  document.getElementById('hl').innerHTML = st.started ? `${st.started}명 중 <em>${st.five}명</em>이 같은 주제를 5번 이상 이어 보고 있어요` : '곧 시작해요';
   requestAnimationFrame(frame);
 }
 function burst(x, y) { for (let i = 0; i < 16; i++) { const a = Math.random() * 7; sparks.push({ x, y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6 - 1.5, r: 4 + Math.random() * 4, t: 0, c: ['#ffd25e', '#ff8a6b', '#fff'][i % 3] }) } }
 addEventListener('resize', layout); layout(); requestAnimationFrame(frame);
+</script>
+<!-- ?s=세션코드: 가짜 대신 실제 참가 기록으로 (classroom/live.js) -->
+<script type="module">
+const code = new URLSearchParams(location.search).get('s');
+if (code) import('../classroom/live.js').then(m => m.connect(code, window.SIM, { onStatus: t => { document.getElementById('tag').textContent = '시안 A · ' + t } }))
+  .catch(e => { console.warn(e); document.getElementById('tag').textContent = '시안 A · 연결 실패'; });
 </script>
 </body>
 </html>
