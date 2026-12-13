@@ -3,7 +3,7 @@
 //   PNG로 저장할 때도 똑같이 나옵니다.
 // - svgToPng: SVG 프레임 → 2배 PNG (SVG → 이미지 → 캔버스)
 // d3는 전역(window.d3)을 씁니다.
-import { MAXP, TOPIC, TOPIC_KEYS, isNarrowed } from './shared.js';
+import { MINP as MAXP, TOPIC, TOPIC_KEYS, isNarrowed } from './shared.js';   // 아래 차트들은 계단 5칸(5번 이상은 맨 위 칸) 기준
 
 export const FONT = '-apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif';
 export const INK = '#14171a', SUB = '#5f6670', MUTE = '#9aa0a6', LINE = '#e3e6e8';
@@ -160,7 +160,7 @@ export function drawRows(svg, P, { W, H, s = 1 } = {}) {
 }
 
 /* ---------- 연속 계단 (발표 화면) ----------
-   한 칸 = 지금 같은 주제를 몇 번 연속 보고 있나(1~5), 이름표 = 한 사람.
+   한 칸 = 지금 같은 주제를 몇 번 연속 보고 있나(1~4, 5번 이상은 맨 위 칸), 이름표 = 한 사람.
    같은 주제를 또 고르면 한 칸 위로, 다른 주제를 고르면 1칸으로 떨어집니다.
    이름표는 HTML로 그리고(한글 줄바꿈·잘림이 쉬움), 칸이 바뀌면 원래 자리에서 미끄러져 옵니다(FLIP). */
 export function streakOf(picks) {
@@ -170,13 +170,13 @@ export function streakOf(picks) {
 }
 export function drawStairs(el, P, { onHover, onLeave } = {}) {
   const d3 = window.d3;
-  const people = P.filter(p => p.picks.length).map(p => ({ p, lv: streakOf(p.picks), tp: p.picks.at(-1).tp }));
+  const people = P.filter(p => p.picks.length).map(p => { const run = streakOf(p.picks); return { p, run, lv: Math.min(run, MAXP), tp: p.picks.at(-1).tp }; });
   // 처음 그릴 때 칸 5개를 만듦 (위 = 5번 연속)
   if (!el.querySelector('.stair')) {
     el.innerHTML = '';
     for (let lv = MAXP; lv >= 1; lv--) {
       const row = document.createElement('div'); row.className = 'stair'; row.dataset.lv = lv;
-      row.innerHTML = `<div class="st-h"><span class="st-steps">${'<i></i>'.repeat(lv)}</span><b>${lv === MAXP ? '5번 연속' : lv === 1 ? '새 주제' : lv + '번 연속'}</b><em></em></div><div class="st-chips"></div>`;
+      row.innerHTML = `<div class="st-h"><span class="st-steps">${'<i></i>'.repeat(lv)}</span><b>${lv === MAXP ? '5번 이상 연속' : lv === 1 ? '새 주제' : lv + '번 연속'}</b><em></em></div><div class="st-chips"></div>`;
       el.append(row);
     }
   }
@@ -194,7 +194,7 @@ export function drawStairs(el, P, { onHover, onLeave } = {}) {
       .classed('anon', d => d.p.anon).classed('live', d => !d.p.done).classed('top', d => d.lv === MAXP)
       .style('--c', d => TOPIC[d.tp][1])
       .call(c => c.select('b').text(d => d.p.display))
-      .call(c => c.select('small').text(d => d.lv > 1 ? `${TOPIC[d.tp][0]} ×${d.lv}` : TOPIC[d.tp][0]))
+      .call(c => c.select('small').text(d => d.run > 1 ? `${TOPIC[d.tp][0]} ×${d.run}` : TOPIC[d.tp][0]))
       .on('mouseenter mousemove', (e, d) => onHover && onHover(e, d.p)).on('mouseleave', () => onLeave && onLeave())
       .order();
   });

@@ -1,7 +1,7 @@
-/* 결과 시트의 "오늘 하루 타임라인": 10:00~24:00 한 줄에 고른 영상(주제 색 블록), 단톡방을 연 때(점), 눈 뜬 때(선)를 보여 준다.
+/* 결과 시트의 "오늘 하루 타임라인": 10:00~24:00(자정 넘게 봤으면 그 시각까지) 한 줄에 고른 영상(주제 색 블록), 단톡방을 연 때(점), 눈 뜬 때(선)를 보여 준다.
    기록: 영상 선택 시각은 picks[i].at, 시간 건너뛰기는 DAY.log, 단톡방 열고 닫은 시각은 여기서 직접 기록한다. 시간 단위는 하루 0시부터의 분(abs). */
 window.TL=(()=>{
-  const S=600,EN=1440,W=EN-S;                       // 10:00 ~ 24:00
+  const S=600;let EN=1440,W=EN-S;                   // 10:00 ~ 24:00, 자정을 넘기면 render에서 끝을 늘림
   const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const now=()=>window.IX?IX.T0+IX.mins:S;
   const hhmm=a=>{a=Math.round(a);return `${String(Math.floor(a/60)%24).padStart(2,'0')}:${String(a%60).padStart(2,'0')}`};
@@ -20,18 +20,20 @@ window.TL=(()=>{
   function render(sheet,picks){
     if(!window.IX||!picks.length)return;
     const end=now(),wake=IX.T0+(IX.wakeM||0),log=window.DAY?.log||[],T=IX.TOPIC;
+    EN=Math.max(1440,Math.ceil(end/60)*60);W=EN-S;
+    const HR=[];for(let h=12;h*60<EN-60;h+=3)HR.push(h);   // 끝 시각 라벨과 겹치지 않게 1시간 앞까지만   // 눈금: 12, 15, 18, 21, (0, 3시…)
     const sess=[...chats];if(openAt!=null)sess.push({from:openAt,to:end});
     // 영상 블록: 고른 시각부터, 그 뒤 시간 건너뛰기가 있으면 건너뛴 만큼, 없으면 다음 선택까지
     const blocks=picks.map((p,i)=>{const from=p.at??wake,sk=log.find(l=>l.k===i+1),to=sk?sk.from+sk.add:(picks[i+1]?.at??end);
       return {p,from,to:Math.max(from,Math.min(to,end))}});
     const used=[...new Set(picks.map(p=>p.tp))];
     const box=document.createElement('div');box.className='box tl';
-    box.innerHTML=`<div class="tlh"><b>오늘 하루 타임라인</b><span>${hhmm(wake)} 눈 뜸 → ${hhmm(end)} 아직 폰</span></div>
+    box.innerHTML=`<div class="tlh"><b>오늘 하루 타임라인</b><span>${hhmm(wake)} 눈 뜸 → ${end>=1440?'새벽 ':''}${hhmm(end)} ${IX.stopped?'폰 내려놓음':'아직 폰'}</span></div>
     <div class="tlw"><span class="tlwake" style="left:${pct(wake)}%" data-k="w" role="button" tabindex="0" aria-label="눈 뜸 ${hhmm(wake)}"><em>눈 뜸 ${hhmm(wake)}</em></span></div>
-    <div class="tltr">${[12,15,18,21].map(h=>`<i class="tlg" style="left:${pct(h*60)}%"></i>`).join('')}
+    <div class="tltr">${HR.map(h=>`<i class="tlg" style="left:${pct(h*60)}%"></i>`).join('')}
       ${blocks.map((b,i)=>`<span class="tlb" data-k="b${i}" role="button" tabindex="0" style="left:${pct(b.from)}%;width:${pct(b.to)-pct(b.from)}%;background:${T[b.p.tp][1]}${b.to-b.from<5?';z-index:1':''}" aria-label="${E(b.p.t)} ${hhmm(b.from)}–${hhmm(b.to)}"></span>`).join('')}</div>
     <div class="tlc">${sess.map((c,i)=>`<span class="tld" data-k="c${i}" role="button" tabindex="0" style="left:${pct((c.from+c.to)/2)}%" aria-label="단톡방 ${hhmm(c.from)}"></span>`).join('')}</div>
-    <div class="tlx"><span style="left:0">10:00</span>${[12,15,18,21].map(h=>`<span class="m" style="left:${pct(h*60)}%">${h}</span>`).join('')}<span style="right:0">24:00</span></div>
+    <div class="tlx"><span style="left:0">10:00</span>${HR.map(h=>`<span class="m" style="left:${pct(h*60)}%">${h%24}</span>`).join('')}<span style="right:0">${hhmm(EN)}</span></div>
     <div class="tll">${used.map(k=>`<span style="--a:${T[k][1]}">${E(T[k][0])}</span>`).join('')}<span class="c">단톡방</span><span class="w">눈 뜸</span></div>
     <div class="tlt" hidden></div>`;
     const tip=box.querySelector('.tlt');let shown=null;

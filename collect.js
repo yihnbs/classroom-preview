@@ -1,14 +1,15 @@
 /* 발표 세션 모드: 주소에 ?s=코드가 있을 때만 동작한다(없으면 아무것도 안 하고 아무것도 보내지 않음).
    - 기상 화면 전에 이름(선택)을 묻고, 14기 피드 실험(classroom)의 참가자 화면과 똑같이 세션에 쓴다.
      저장소·규칙·닉네임은 classroom/shared.js를 그대로 씀(로컬 모드 = 같은 브라우저 탭끼리, Firebase = 설정했을 때).
-   - 쓰는 때: 시작할 때 1번(n:0), 영상을 고를 때마다 1번, 5번째에 bias·done까지.
+   - 쓰는 때: 시작할 때 1번(n:0), 영상을 고를 때마다 1번, '그만 보기'로 끝낼 때 bias·done까지(최소 5개, 최대 20개).
+   - 발표자가 '모두 결과 보기'로 마감하면(meta.stop) 고르던 사람도 바로 결과 시트로 넘어감.
      기록 모양: sessions/{코드}/participants/{익명 ID} = {name?, nick, anon, n, picks:[{tp, id}], bias?, done?, ts}
    - 결과 시트에는 "이 결과는 발표 화면에 표시됩니다" 한 줄만 붙임.
    - 저장이 실패해도 체험은 그대로(console.info만). 마지막으로 보낸 기록은 window.IX.lastRun(테스트용). */
 window.COLLECT=(()=>{
   const qs=new URLSearchParams(location.search);
   const code=String(qs.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
-  if(!code)return {onResult(){},state:'off'};
+  if(!code)return {onResult(){},onStop(){},state:'off'};
   const BASE=document.currentScript?.src||location.href,info=(...a)=>console.info('[session]',...a);
   // 배포: /intro/ 안에 classroom/ · 로컬 원본: prototypes/intro 옆에 ../classroom/
   const loadShared=()=>import(new URL('classroom/shared.js',BASE).href).catch(()=>import(new URL('../classroom/shared.js',BASE).href));
@@ -24,12 +25,15 @@ window.COLLECT=(()=>{
   function hookPicks(){
     const C=window.CHAT;if(!C||C.__ix)return;const orig=C.onPick;
     C.onPick=function(v,src,picks){try{onPick(v,picks)}catch(e){info(e)}return orig&&orig.apply(this,arguments)};C.__ix=true}
+  const rows=picks=>picks.slice(0,S.MAXP).map((p,i)=>({tp:p.tp,id:String(ids[i]||p.id||(IX.POOL.find(x=>x.t===p.t&&x.tp===p.tp)||{}).id||'')}));
   function onPick(v,picks){
     if(state!=='on'||!v)return;
     ids[picks.length-1]=v.id;
-    const P=picks.slice(0,S.MAXP).map((p,i)=>({tp:p.tp,id:String(ids[i]||(IX.POOL.find(x=>x.t===p.t&&x.tp===p.tp)||{}).id||'')}));
-    const done=P.length===S.MAXP;
-    save({n:P.length,picks:P,...(done?{bias:S.biasOf(P),done:true}:{})})}
+    const P=rows(picks);save({n:P.length,picks:P})}
+  // 끝낼 때(그만 보기·최대 개수·발표자 마감): 5개 이상이면 done
+  function onStop(picks){
+    if(state!=='on'||!picks?.length)return;
+    const P=rows(picks);save({n:P.length,picks:P,...(P.length>=S.MINP?{bias:S.biasOf(P),done:true}:{})})}
 
   /* ---------- 이름 묻기 (기상 화면 위에 덮는 작은 창) ---------- */
   const ov=document.createElement('div');ov.className='ixjoin';
@@ -62,6 +66,8 @@ window.COLLECT=(()=>{
       if(!meta||!meta.active)return giveUp('열려 있는 세션이 아니에요. 결과는 발표 화면에 나오지 않아요.');
       try{sessionStorage.setItem('ix:name',name)}catch(_){}
       state='on';hookPicks();save({n:0});leave();
+      // 발표자 마감: 들어온 뒤에 마감이 눌렸을 때만(이미 마감된 세션에 늦게 들어온 사람은 그대로 체험)
+      let wasStop=!!meta.stop;store.watchMeta?.(code,m=>{const st=!!(m&&m.stop);if(st&&!wasStop&&state==='on'&&window.IX&&!IX.stopped)IX.finish('host');wasStop=st});
     }catch(x){info('세션에 연결하지 못했어요.',x);giveUp('연결하지 못했어요. 결과는 발표 화면에 나오지 않아요.')}};
 
   function onResult(sheet){
@@ -71,4 +77,4 @@ window.COLLECT=(()=>{
     el.textContent='이 결과는 발표 화면에 표시됩니다';
     const go=sheet.querySelector('.go');go?sheet.insertBefore(el,go):sheet.appendChild(el)}
 
-  return {onResult,code,get state(){return state},get uid(){return store&&store.uid},get flush(){return q}}})();
+  return {onResult,onStop,code,get state(){return state},get uid(){return store&&store.uid},get flush(){return q}}})();

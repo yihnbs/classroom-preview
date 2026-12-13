@@ -115,7 +115,7 @@ window.CHAT=(()=>{
     else if(k==='link')watchFriend();
     else if(k[0]==='r')reply(+k.slice(1))}
   function watchFriend(){if(!friendV||!window.IX||IX.busy)return;if(friendWatched){return}
-    if(IX.picks.length>=IX.MAXP)return;
+    if(IX.stopped)return;
     friendWatched=true;const was=phase;phase='free';close();if(was==='first')window.IX?.tip('');IX.pick(friendV,'friend')}
 
   /* ---------- 첫 대화: 폰을 집자마자 ---------- */
@@ -211,12 +211,14 @@ window.CHAT=(()=>{
     if(own&&k>1)return [own.i,pickOne(ch?[`헐 ${ch} 나도 맨날 봄 ㅋㅋ`,'오 그거 나도 어제 뜨던데 ㅋㅋ']:['오 그거 나도 어제 뜨던데 ㅋㅋ'])];
     if(k>1&&Math.random()<.6)return [rnd(0,3),'그건 또 어디서 뜬 거임 ㅋㅋ'];
     return null}
-  function onPick(v,src,picks){if(!picks.length)return;const r=reaction(v,src,picks),final=picks.length>=(window.IX?.MAXP||5);
+  function onPick(v,src,picks){if(!picks.length)return;const r=reaction(v,src,picks);
     setTimeout(async()=>{
-      if(final){const m=add(1,'다들 잘 자라 ㅋㅋ 오늘 하루 순삭');banner(m);return}
+      if(window.IX?.stopped)return;
       if(!r){const u=log.filter(m=>m.unread&&m.w>=0);if(u.length)banner(u[u.length-1]);return}
       for(let i=0;i<8&&window.IX?.busy;i++)await wait(600);
-      const m=add(r[0],r[1]);banner(m)},final?2400:2800)}
+      const m=add(r[0],r[1]);banner(m)},2800)}
+  // '그만 보기'로 끝냈을 때(결과 시트가 뜬 뒤) 단톡방 마지막 인사
+  function onStop(){setTimeout(()=>{const m=add(1,'다들 잘 자라 ㅋㅋ 오늘 하루 순삭');banner(m)},2400)}
   const CHATTER=[[12.8,2,'점심 뭐 먹음?'],[12.9,1,'라면 ㅋㅋ'],[15.3,0,'주말 순삭 중..'],[18.6,2,'저녁 먹을 사람?'],[18.7,3,'난 배달 시킴'],[21.4,1,'아 결승 다시보기 또 봄'],[23.1,0,'다들 내일 뭐 함'],[23.25,3,'일요일은 쉬어야지 ㅋㅋ']];
   function onSkip(from,add_){CHATTER.forEach(([h,w,t])=>{const a=h*60;if(a>from&&a<=from+add_)add(w,t,{at:a,rc:0})})}
 
@@ -237,5 +239,5 @@ window.CHAT=(()=>{
   let woke=false;const wake=()=>{if(woke)return;woke=true;wakeInit()};
   if(!String(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'')){document.addEventListener('DOMContentLoaded',wake);if(document.readyState!=='loading')wake()}
 
-  return {wake,snd:SND,ICON,videoName,ignoreMins,ignore,start,invite,open:openFree,close,isOpen:()=>open,onPick,onSkip,resultExtra,
+  return {wake,snd:SND,ICON,videoName,ignoreMins,ignore,start,invite,open:openFree,close,isOpen:()=>open,onPick,onStop,onSkip,resultExtra,
     received:()=>received.slice(),friend:i=>F[i],fav,ROOM,clk,get friendWatched(){return friendWatched}}})();

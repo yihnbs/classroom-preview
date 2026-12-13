@@ -1,4 +1,5 @@
-/* 주말 하루 시간 흐름: 토요일 12/19 오전 10:12에 깨서, 영상을 5번 고르는 동안 밤까지 간다.
+/* 주말 하루 시간 흐름: 토요일 12/19 오전 10:12에 깨서, 영상을 5개 고르는 동안 밤(22시쯤)까지 간다.
+   5개를 넘겨 계속 보면 한 편마다 20~45분씩 더 흘러 자정을 넘어 새벽으로 간다(하늘은 23시 밤하늘 그대로).
    index.html의 setTime(m)은 m = 깨어난 뒤 흐른 분. 여기서 시각별 하늘·햇빛·방 조명 값을 준다. */
 window.DAY=(()=>{
   const T0=10*60+12;                        // 10:12 (이야기 시작 시각)
@@ -22,12 +23,12 @@ window.DAY=(()=>{
     for(const k in a)o[k]=typeof a[k]==='string'?col(a[k]).clone().lerp(col(b[k]),t):a[k]+(b[k]-a[k])*t;
     return o}
   // 영상을 k번째로 고른 뒤 흐르는 시간: 자동재생으로 몇 편 더 보다 보면 몇 시간이 지나 있다
-  const TARGET={2:13*60+5,3:15*60+55,4:19*60+25,5:23*60+40};
+  const TARGET={2:13*60+5,3:15*60+55,4:19*60+25,5:22*60+10};
   const log=[];   // 시간 건너뛰기 기록 {k:몇 번째 선택 뒤, from:시작 abs분, add:건너뛴 분} (결과 시트 타임라인용)
   const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   function skip(k,mins){
-    const now=T0+mins,tg=TARGET[k]??now+rnd(40,80);
-    const add=Math.max(rnd(25,45),tg-now+rnd(-8,8));
+    const now=T0+mins;
+    const add=TARGET[k]?Math.max(rnd(25,45),TARGET[k]-now+rnd(-8,8)):rnd(20,45);   // 6번째부터: 한 편 더 = 20~45분
     window.ST?.skip(now,add);window.CHAT?.onSkip(now,add);
     log.push({k,from:now,add});
     return add}

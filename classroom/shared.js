@@ -3,7 +3,9 @@
 // - 저장소: Firebase Realtime Database 또는 로컬 모드(BroadcastChannel + localStorage)
 import { firebaseConfig } from './firebase-config.js';
 
-export const MAXP = 5;
+// 최소 5개를 고르면 '그만 보기'로 끝낼 수 있고, 계속 고를 수도 있음. MAXP = 저장하는 최대 개수(안전장치, Firebase 규칙과 같게)
+export const MINP = 5;
+export const MAXP = 20;
 // 주제 색: 12색 모두 흰 배경 대비 3:1 이상, 서로(OKLab ΔE×100) 11.5 이상 떨어지게 고름.
 // 스포츠는 진한 초록(강조색 #2fb344와 구분), 음악(빨간 장미)·건강(자홍)도 서로 멀게.
 export const TOPIC = {music:['음악','#e0245e'],entertainment:['엔터','#bf8300'],news:['뉴스','#6b7280'],economy:['경제','#0a5f6b'],science:['과학','#06a0b8'],food:['음식','#e2560a'],travel:['여행','#2563eb'],arts:['예술','#a77ad8'],sports:['스포츠','#1a6e2e'],gaming:['게임','#5b2fc8'],history:['역사','#8a5634'],health:['건강','#c02aa2']};
@@ -85,11 +87,21 @@ export function nextList(pool, st, N = 12) {
 }
 
 /* ---------- 지표 ---------- */
-// 편향 지수 = 100·(1 − H/ln 5), H = 5번 선택의 주제 분포 엔트로피 (도입부와 같은 식)
+// 편향 지수 = 100·(1 − H/ln K), H = 고른 영상들의 주제 분포 엔트로피, K = min(고른 개수, 주제 수 12) (도입부와 같은 식)
+// 본 개수가 달라도 0(골고루)~100(한 주제만)이 되게 나눔. 5개면 예전 식(ln 5)과 같음
+export const BIAS_RULE = '100 × (1 − 주제 엔트로피 ÷ ln K), K = 고른 개수(12개 넘으면 12)';
 export function biasOf(picks) {
-  const cnt = {}; picks.forEach(p => cnt[p.tp] = (cnt[p.tp] || 0) + 1);
-  let H = 0; for (const k in cnt) { const p = cnt[k] / MAXP; H -= p * Math.log(p); }
-  return Math.round(100 * (1 - H / Math.log(MAXP)));
+  const N = picks.length, K = Math.min(N, TOPIC_KEYS.length), cnt = {};
+  if (K < 2) return 100;
+  picks.forEach(p => cnt[p.tp] = (cnt[p.tp] || 0) + 1);
+  let H = 0; for (const k in cnt) { const p = cnt[k] / N; H -= p * Math.log(p); }
+  return Math.round(100 * (1 - H / Math.log(K)));
+}
+// 가장 길게 같은 주제를 연속으로 고른 횟수 (도입부 결과 유형·발표 화면 제목의 기준)
+export function longestRun(picks) {
+  let best = 0, n = 0;
+  picks.forEach((p, i) => { n = i && picks[i - 1].tp === p.tp ? n + 1 : 1; best = Math.max(best, n); });
+  return best;
 }
 export function topCount(picks) {
   const cnt = {}; let best = null;
@@ -98,7 +110,7 @@ export function topCount(picks) {
 }
 // "좁혀짐" 기준: 3·4·5번째 선택이 모두 같은 주제
 export const NARROW_RULE = '3·4·5번째 선택이 모두 같은 주제면 "좁혀짐"으로 셉니다';
-export const isNarrowed = picks => picks.length >= MAXP && picks[2].tp === picks[3].tp && picks[3].tp === picks[4].tp;
+export const isNarrowed = picks => picks.length >= MINP && picks[2].tp === picks[3].tp && picks[3].tp === picks[4].tp;
 
 /* ---------- 세션 코드 ---------- */
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -137,6 +149,8 @@ function localStore() {
     mode: 'local', uid: pid,
     async getMeta(code) { const m = localStorage.getItem(key(code, 'meta')); return m ? JSON.parse(m) : null; },
     async createSession(code) { localStorage.setItem(key(code, 'meta'), JSON.stringify({ active: true, owner: pid, created: Date.now() })); notify(code); },
+    async stopAll(code) { const m = JSON.parse(localStorage.getItem(key(code, 'meta')) || 'null'); if (m) { localStorage.setItem(key(code, 'meta'), JSON.stringify({ ...m, stop: true })); notify(code); } },
+    watchMeta(code, cb) { const s = { code, cb: () => this.getMeta(code).then(cb) }; subs.add(s); s.cb(); return () => subs.delete(s); },
     async closeSession(code) {
       // 로컬 모드는 기록도 지웁니다(Firebase 모드는 규칙상 삭제 불가 → 닫기만)
       Object.keys(localStorage).filter(k => k.startsWith(`ebt:${code}:`)).forEach(k => localStorage.removeItem(k));
@@ -165,6 +179,9 @@ async function firebaseStore() {
     async getMeta(code) { const s = await db.get(r(`sessions/${code}/meta`)); return s.exists() ? s.val() : null; },
     async createSession(code) { await db.set(r(`sessions/${code}/meta`), { active: true, owner: uid, created: db.serverTimestamp() }); },
     async closeSession(code) { await db.update(r(`sessions/${code}/meta`), { active: false }); },
+    // 발표자가 '모두 결과 보기'로 마감: meta.stop = true → 참가자 화면(collect.js)이 보고 결과 시트로 넘어감
+    async stopAll(code) { await db.update(r(`sessions/${code}/meta`), { stop: true }); },
+    watchMeta(code, cb) { return db.onValue(r(`sessions/${code}/meta`), s => cb(s.val()), e => console.warn(e)); },
     async save(code, id, data) { await db.set(r(`sessions/${code}/participants/${id}`), { ...data, ts: db.serverTimestamp() }); },
     // 규칙상 세션 주인만 읽을 수 있습니다. 다른 기기·브라우저에서 열면 onError가 불립니다.
     watch(code, cb, onError) { return db.onValue(r(`sessions/${code}/participants`), s => cb(s.val() || {}), e => onError ? onError(e) : console.warn(e)); }
@@ -178,14 +195,16 @@ export function simulatePerson(pool) {
   const st = newState();
   const curious = Math.random() < .25 ? .45 + Math.random() * .35 : Math.random() * .15;
   let list = firstFeed(pool);
-  for (let i = 0; i < MAXP; i++) {
+  // 최소 5개, 더 보는 사람도 있게(절반쯤은 5개에서 그만, 나머지는 6~11개)
+  const total = MINP + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 6));
+  for (let i = 0; i < total; i++) {
     const nNew = [0,3,2,1,0][i] ?? 0;
     let v;
     if (i === 0) v = list[Math.floor(Math.random() * list.length)];
     else if (nNew && Math.random() < curious) v = list[list.length - 1 - Math.floor(Math.random() * nNew)];
     else v = list[Math.floor(Math.random() * Math.min(5, list.length))];
     applyPick(st, v);
-    if (i < MAXP - 1) list = nextList(pool, st);
+    if (i < total - 1) list = nextList(pool, st);
   }
   return st.picks;
 }
@@ -206,7 +225,7 @@ export function normalizePeople(raw) {
   return withDisplayNames(Object.entries(raw || {}).map(([id, p]) => {
     const name = cleanName(p.name).slice(0, NAME_MAX);
     const picks = arr(p.picks).filter(q => q && TOPIC[q.tp]).slice(0, MAXP).map(q => ({ tp: q.tp, id: String(q.id || ''), ...(q.title ? { title: q.title } : {}) }));
-    return { id, name, nick: String(p.nick || ''), anon: !name, done: !!p.done && picks.length === MAXP, ts: +p.ts || 0, picks };
+    return { id, name, nick: String(p.nick || ''), anon: !name, done: !!p.done && picks.length >= MINP, ts: +p.ts || 0, picks };
   }));
 }
 export function toResults({ code, meta, raw, pool, mode }) {
@@ -215,20 +234,21 @@ export function toResults({ code, meta, raw, pool, mode }) {
   return {
     app: 'ebutuoy-classroom', version: 1, exportedAt: new Date().toISOString(),
     session: { code, mode, active: !!meta?.active, created: +meta?.created || null, createdAt: meta?.created ? new Date(+meta.created).toISOString() : null },
-    rule: { narrowed: NARROW_RULE, bias: '100 × (1 − 주제 엔트로피 ÷ ln 5)' },
+    rule: { narrowed: NARROW_RULE, bias: BIAS_RULE, longest: '가장 길게 같은 주제를 연속으로 고른 횟수' },
     participants: P.map(p => ({
       id: p.id, name: p.name || null, nick: p.nick, anon: p.anon, display: p.display, done: p.done, n: p.picks.length,
       picks: p.picks.map((q, i) => ({ round: i + 1, tp: q.tp, topic: TOPIC[q.tp][0], id: q.id, title: q.title || byId.get(q.id) || null })),
-      bias: p.done ? biasOf(p.picks) : null, narrowed: p.done ? isNarrowed(p.picks) : null,
+      bias: p.done ? biasOf(p.picks) : null, longest: p.picks.length ? longestRun(p.picks) : null, narrowed: p.done ? isNarrowed(p.picks) : null,
       ts: p.ts || null, time: p.ts ? new Date(p.ts).toISOString() : null
     }))
   };
 }
 export function toCSV(res) {
   const q = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const head = ['name', 'anonymous', 'pick1', 'pick2', 'pick3', 'pick4', 'pick5', 'bias', 'narrowed'];
-  const rows = res.participants.map(p => [p.display, p.anon ? 'yes' : 'no', ...Array.from({ length: MAXP }, (_, i) => p.picks[i]?.topic ?? ''),
-    p.bias ?? '', p.narrowed == null ? '' : p.narrowed ? 'yes' : 'no']);
+  const K = Math.max(MINP, ...res.participants.map(p => p.picks.length));   // 가장 많이 고른 사람에 맞춰 pick 칸 수
+  const head = ['name', 'anonymous', 'n', ...Array.from({ length: K }, (_, i) => `pick${i + 1}`), 'longest', 'bias', 'narrowed'];
+  const rows = res.participants.map(p => [p.display, p.anon ? 'yes' : 'no', p.n, ...Array.from({ length: K }, (_, i) => p.picks[i]?.topic ?? ''),
+    p.longest ?? '', p.bias ?? '', p.narrowed == null ? '' : p.narrowed ? 'yes' : 'no']);
   return '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n'; // BOM: 엑셀에서 한글 깨짐 방지
 }
 export function download(name, text, type) {
