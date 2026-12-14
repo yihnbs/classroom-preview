@@ -98,6 +98,12 @@ export function biasOf(picks) {
   return Math.round(100 * (1 - H / Math.log(K)));
 }
 // 가장 길게 같은 주제를 연속으로 고른 횟수 (도입부 결과 유형·발표 화면 제목의 기준)
+// 처음 5개(기본)는 빼고, 6번째부터 센 '끝에서부터 같은 주제 연속 횟수'. 이게 5가 되면 체험이 끝남
+export function postRun(picks) {
+  let n = 0; const L = picks.length;
+  for (let i = L - 1; i >= MINP && picks[i].tp === picks[L - 1].tp; i--) n++;
+  return n;
+}
 export function longestRun(picks) {
   let best = 0, n = 0;
   picks.forEach((p, i) => { n = i && picks[i - 1].tp === p.tp ? n + 1 : 1; best = Math.max(best, n); });
@@ -195,8 +201,8 @@ export function simulatePerson(pool) {
   const st = newState();
   const curious = Math.random() < .25 ? .45 + Math.random() * .35 : Math.random() * .15;
   let list = firstFeed(pool);
-  // 최소 5개, 더 보는 사람도 있게(절반쯤은 5개에서 그만, 나머지는 6~11개)
-  const total = MINP + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 6));
+  // 최소 5개, 더 보는 사람도 있게(절반쯤은 5개에서 그만, 나머지는 6~15개)
+  const total = MINP + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 10));
   for (let i = 0; i < total; i++) {
     const nNew = [0,3,2,1,0][i] ?? 0;
     let v;
@@ -204,7 +210,7 @@ export function simulatePerson(pool) {
     else if (nNew && Math.random() < curious) v = list[list.length - 1 - Math.floor(Math.random() * nNew)];
     else v = list[Math.floor(Math.random() * Math.min(5, list.length))];
     applyPick(st, v);
-    const P = st.picks, n = P.length; if (n >= MINP && P.slice(-MINP).every(q => q.tp === P[n - 1].tp)) break;   // 5번 연속이면 그 자리에서 끝(실제 체험과 같은 규칙)
+    if (postRun(st.picks) >= MINP) break;   // 기본 5개 뒤로 같은 주제 5번 연속이면 그 자리에서 끝(실제 체험과 같은 규칙)
     if (i < total - 1) list = nextList(pool, st);
   }
   return st.picks;

@@ -16,7 +16,7 @@ window.SIM = (() => {
   function reset(now) {
     t0 = now; doneAt = 0;
     // 실제 규칙처럼 최소 5개, 절반쯤은 5개에서 그만 보기·나머지는 6~10개까지 더 봄
-    people = NAMES.map((name, i) => ({ i, name, picks: [], tp: null, run: 0, lv: 0, done: false, goal: 5 + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 5)), at: now, next: now + rnd(600, 8000) }));
+    people = NAMES.map((name, i) => ({ i, name, picks: [], tp: null, run: 0, lv: 0, done: false, goal: 5 + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 10)), at: now, next: now + rnd(600, 8000) }));
     listeners.forEach(f => f({ type: 'reset' }));
   }
   function tick(now) {
@@ -30,7 +30,7 @@ window.SIM = (() => {
       const from = p.lv;
       p.run = same ? p.run + 1 : 1; p.lv = Math.min(5, p.run);
       p.tp = tp; p.picks.push(tp); p.at = now; p.next = now + rnd(2600, 6800);
-      if (p.picks.length >= p.goal || p.run >= 5) p.done = true;   // 실제 규칙처럼 5번 연속이면 그 자리에서 끝
+      if (p.picks.length >= p.goal || Math.min(p.run, p.picks.length - 5) >= 5) p.done = true;   // 실제 규칙처럼 기본 5개 뒤로 5번 연속이면 그 자리에서 끝
       listeners.forEach(f => f({ type: 'pick', p, from, to: p.lv, run: p.run, tp }));
     }
     const done = people.every(p => p.done);

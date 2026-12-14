@@ -3,7 +3,7 @@
 //   PNG로 저장할 때도 똑같이 나옵니다.
 // - svgToPng: SVG 프레임 → 2배 PNG (SVG → 이미지 → 캔버스)
 // d3는 전역(window.d3)을 씁니다.
-import { MINP as MAXP, TOPIC, TOPIC_KEYS, isNarrowed } from './shared.js';   // 아래 차트들은 계단 5칸 기준(같은 주제를 5번 연속 고르면 체험이 끝나므로 5가 최대)
+import { MINP as MAXP, TOPIC, TOPIC_KEYS, isNarrowed } from './shared.js';   // 아래 차트들은 계단 5칸 기준(5번 이상 연속은 맨 위 칸에 모음)
 
 export const FONT = '-apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif';
 export const INK = '#14171a', SUB = '#5f6670', MUTE = '#9aa0a6', LINE = '#e3e6e8';
@@ -160,7 +160,7 @@ export function drawRows(svg, P, { W, H, s = 1 } = {}) {
 }
 
 /* ---------- 연속 계단 (발표 화면) ----------
-   한 칸 = 지금 같은 주제를 몇 번 연속 보고 있나(1~5, 5번 연속이면 체험이 끝남), 이름표 = 한 사람.
+   한 칸 = 지금 같은 주제를 몇 번 연속 보고 있나(1~5, 5번 이상은 맨 위 칸. 기본 5개 뒤로 5번 연속이면 체험이 끝남), 이름표 = 한 사람.
    같은 주제를 또 고르면 한 칸 위로, 다른 주제를 고르면 1칸으로 떨어집니다.
    이름표는 HTML로 그리고(한글 줄바꿈·잘림이 쉬움), 칸이 바뀌면 원래 자리에서 미끄러져 옵니다(FLIP). */
 export function streakOf(picks) {
@@ -176,7 +176,7 @@ export function drawStairs(el, P, { onHover, onLeave } = {}) {
     el.innerHTML = '';
     for (let lv = MAXP; lv >= 1; lv--) {
       const row = document.createElement('div'); row.className = 'stair'; row.dataset.lv = lv;
-      row.innerHTML = `<div class="st-h"><span class="st-steps">${'<i></i>'.repeat(lv)}</span><b>${lv === MAXP ? '5번 연속' : lv === 1 ? '새 주제' : lv + '번 연속'}</b><em></em></div><div class="st-chips"></div>`;
+      row.innerHTML = `<div class="st-h"><span class="st-steps">${'<i></i>'.repeat(lv)}</span><b>${lv === MAXP ? '5번 이상 연속' : lv === 1 ? '새 주제' : lv + '번 연속'}</b><em></em></div><div class="st-chips"></div>`;
       el.append(row);
     }
   }

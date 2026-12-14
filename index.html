@@ -921,7 +921,7 @@ async function finish(why){
   if(stopped)return;stopped=true;busy=true;clearTimeout(hintT);$('.shint')?.remove();app.querySelector('.stopb')?.remove();
   window.CHAT?.close?.();try{player&&player.pauseVideo()}catch(e){}tip('');
   const late=T0+mins>=1440?'새벽 ':'';
-  $('#eyetxt').innerHTML=`<div>${late}${fmt(mins)}, 폰을 내려놓았어요<small>${why==='host'?'발표자가 실험을 마감했어요':why==='streak'?`같은 주제(${TOPIC[picks[picks.length-1].tp][0]})를 5번 연속 봤어요`:why==='cap'?`영상 ${picks.length}개 동안 한 번도 알고리즘에 안 갇혔어요`:`영상 ${picks.length}개를 보고 그만 보기를 눌렀어요`}</small></div>`;
+  $('#eyetxt').innerHTML=`<div>${late}${fmt(mins)}, 폰을 내려놓았어요<small>${why==='host'?'발표자가 실험을 마감했어요':why==='streak'?`기본 5개를 본 뒤 같은 주제(${TOPIC[picks[picks.length-1].tp][0]})를 5번 연속 봤어요`:why==='cap'?`영상 ${picks.length}개 동안 한 번도 알고리즘에 안 갇혔어요`:`영상 ${picks.length}개를 보고 그만 보기를 눌렀어요`}</small></div>`;
   await eyeTo(0,450);$('#eyetxt').classList.add('on');await wait(1300);stopPlayer();
   $('#eyetxt').classList.remove('on');await eyeTo(1,500);eye(1);
   showResult();busy=false;window.CHAT?.onStop?.(picks);window.COLLECT?.onStop?.(picks)}
@@ -937,12 +937,14 @@ async function pickVideo(v,src){
   cur=v;list=genNext();
   if(first)renderWatch();else{renderWatch();await phoneTime()}
   busy=false;window.CHAT?.onPick(v,src,picks);
-  // 같은 주제를 5번 연속 고르면 그 자리에서 끝(알고리즘에 갇힘). 아니면 5개부터 '그만 보기'로 직접 끝냄
-  if(trailRun(picks)>=MINP)return finish('streak');
+  // 처음 5개는 기본으로 다 보고, 6번째부터 같은 주제를 5번 연속 고르면 그 자리에서 끝(알고리즘에 갇힘). 아니면 5개부터 '그만 보기'로 직접 끝냄
+  if(postRun(picks)>=MINP)return finish('streak');
   if(picks.length===MINP)tip(`5개를 다 봤어요. 더 봐도 되고, 그만 보려면 오른쪽 아래 '그만 보기'를 누르세요`);
   if(picks.length>=CAPP)finish('cap')}
 // 지금 보고 있는 주제를 몇 번 연속 보고 있나(끝에서부터)
 const trailRun=P=>{let n=0;for(let i=P.length-1;i>=0&&P[i].tp===P[P.length-1].tp;i--)n++;return n};
+// 처음 5개는 기본으로 다 보고, 6번째부터 센 '지금 같은 주제 연속 횟수'. 이게 5가 되면 끝(가장 빨라도 10번째)
+const postRun=P=>Math.min(trailRun(P),Math.max(0,P.length-MINP));
 // 가장 길게 같은 주제를 연속으로 본 횟수
 const longestRun=P=>{let best=0,n=0;P.forEach((p,i)=>{n=i&&P[i-1].tp===p.tp?n+1:1;best=Math.max(best,n)});return best};
 function showResult(){
@@ -952,9 +954,9 @@ function showResult(){
   const N=picks.length,K=Math.min(N,Object.keys(TOPIC).length);
   let H=0;for(const k in cnt){const p=cnt[k]/N;H-=p*Math.log(p)}bias=K>1?Math.round(100*(1-H/Math.log(K))):100;
   const used=window.ST?ST.total():mins-wakeM,h=Math.floor(used/60),m=Math.round(used%60);
-  const more=(trailRun(picks)>=MINP?`${TOPIC[picks[N-1].tp][0]}을(를) 5번 연속 보는 순간 멈췄어요. `:'')+(N>MINP?`5개만 봐도 됐는데 ${N-MINP}개를 더 봤어요. `:'');
+  const more=(postRun(picks)>=MINP?`기본 5개를 본 뒤 ${TOPIC[picks[N-1].tp][0]}을(를) 5번 연속 보는 순간 멈췄어요. `:'')+(N>MINP?`5개만 봐도 됐는데 ${N-MINP}개를 더 봤어요. `:'');
   const msg=more+(sim/Math.max(1,N-1)>=.6?'추천 목록 위쪽의 인기 영상을 거의 그대로 따라갔어요. 다른 주제는 목록 맨 아래, 조회수 낮은 칸에 있었어요.':'다른 주제를 골랐네요. 그러자 다음 추천과 홈 피드도 그쪽으로 따라왔어요. 알고리즘은 내가 고른 걸 키워 줄 뿐이에요.');
-  // 유형 = 가장 길게 같은 주제를 연속으로 본 횟수(발표 화면 계단과 같은 기준). 5번 연속이면(그 자리에서 끝남) '지배'
+  // 유형 = 가장 길게 같은 주제를 연속으로 본 횟수(발표 화면 계단과 같은 기준). 5번 이상 연속이면 '지배'
   const run=longestRun(picks);
   const pt=({5:['당신은 알고리즘의 지배를 받고 있어요',`같은 주제를 ${run}번 연속. 추천이 고른 길을 그대로 걸었어요.`,'#e8331c'],
     4:['알고리즘 단골손님','같은 주제를 4번 연속. 추천 목록이 당신을 꽤 잘 알아요.','#ef6c2f'],
@@ -963,7 +965,7 @@ function showResult(){
     1:['다양한 주제에 관심이 많은 탐색가!','같은 주제를 한 번도 이어 보지 않았어요. 알고리즘이 당신을 쉽게 못 맞혀요.','#2f6fd9']})[Math.min(5,run)]||['','',''];
   // 상한(20개)까지 가는 동안 한 번도 5번 연속에 빠지지 않은 사람 = 알고리즘을 벗어난 서퍼(특별 카드)
   const surfer=N>=CAPP;
-  const ptype=surfer?['알고리즘을 벗어난 서퍼',`영상 ${N}개를 보는 동안 한 번도 같은 주제에 5번 연속 빠지지 않았어요. 파도를 골라 타는 사람!`,'#0e8f8a']:pt;
+  const ptype=surfer?['알고리즘을 벗어난 서퍼',`기본 5개 뒤로 영상 ${N-MINP}개를 더 보는 동안 한 번도 같은 주제에 5번 연속 빠지지 않았어요. 파도를 골라 타는 사람!`,'#0e8f8a']:pt;
   // 발표 세션(?s=코드)으로 들어왔을 때만: 14기 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
   const q=new URLSearchParams(location.search),sc=String(q.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
   const dash=sc?`classroom/screen.html?s=${sc}&view${q.has('local')?'&local':''}`:'';

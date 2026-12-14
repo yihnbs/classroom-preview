@@ -52,7 +52,7 @@ const tr = document.getElementById('trail'), tc = tr.getContext('2d');
 const ov = document.getElementById('over'), oc = ov.getContext('2d');
 let W, H, DPR, CX, CY, M;
 const RING = [.47, .39, .31, .23, .155, .085];   // 0 대기 ~ 5번 연속(가운데)
-const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 연속'];
+const LABEL = ['아직 고르는 중', '새 주제', '2번 연속', '3번 연속', '4번 연속', '5번 이상 연속'];
 function layout() {
   DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   for (const c of [tr, ov]) { c.width = W * DPR; c.height = H * DPR; c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0) }

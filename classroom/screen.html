@@ -215,7 +215,7 @@ async function boot() {
   const local = store.mode === 'local';
   $('#mode').innerHTML = local ? '<b>로컬 모드</b> · Firebase 설정 전이라 같은 컴퓨터의 탭끼리만 연결돼요' : 'Firebase 연결됨';
   if (local || qs.has('demo')) $('#fake').hidden = false;
-  $('#rule').textContent = `영상은 5개 이상, '그만 보기'를 누를 때까지 골라요. 같은 주제를 5번 연속 고르면 그 자리에서 끝나요(맨 위 칸). 편향 지수 = ${BIAS_RULE}.`;
+  $('#rule').textContent = `영상은 5개 이상, '그만 보기'를 누를 때까지 골라요. 기본 5개를 본 뒤 같은 주제를 5번 연속 고르면 그 자리에서 끝나요. 편향 지수 = ${BIAS_RULE}.`;
   if (VIEW) {   // 보기 전용: 받은 코드의 세션을 읽기만 함. 새 세션을 만들거나 주인 확인을 하지 않음
     const vc = cleanCode(qs.get('s'));
     const vm = vc ? await store.getMeta(vc) : null;
