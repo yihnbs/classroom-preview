@@ -196,37 +196,46 @@ svg{width:22px;height:22px;flex:none}
 .cmt{margin:0 12px 16px;background:#272727;border-radius:12px;padding:10px 12px;font-size:13px}
 .cmt b{font-size:14px}.cmt b small{color:#aaa;font-weight:400;margin-left:4px}
 .cmt p{display:flex;gap:8px;align-items:center;margin:6px 0 0;color:#ddd}
-/* result sheet */
-.sheet{position:absolute;inset:auto 0 0 0;z-index:7;max-height:92%;overflow-y:auto;background:#f2f2f7;color:#111;border-radius:26px 26px 0 0;padding:10px 16px 30px;transform:translateY(105%);transition:transform .6s cubic-bezier(.2,.85,.25,1);scrollbar-width:none}
+/* result sheet (12/14 새 디자인: 유형 제목 → 오늘 피드의 수심 → 스크린 타임 → 숫자 → 본 영상 → 버튼) */
+.sheet{position:absolute;inset:auto 0 0 0;z-index:7;max-height:92%;overflow-y:auto;background:#f3f3f6;color:#16161a;border-radius:26px 26px 0 0;padding:8px 20px 32px;transform:translateY(105%);transition:transform .6s cubic-bezier(.2,.85,.25,1);scrollbar-width:none;word-break:keep-all;overflow-wrap:anywhere;
+  --ink:#16161a;--ink2:#5d5d66;--ink3:#9a9aa3;--line:rgba(22,22,26,.08)}
 .sheet.on{transform:none}
-.sheet .grab{width:40px;height:5px;border-radius:9px;background:#ccc;margin:0 auto 12px}
-.sheet h3{margin:0;font-size:13px;color:#666;font-weight:500}
-.sheet h2{margin:2px 0 10px;font:800 26px/1.2 var(--pf);letter-spacing:-.5px}
-.sheet h2 b{color:#e8331c;font-weight:800}
-.ptype{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--pc);color:#fff}
-.ptype .pn{font:800 30px/1 var(--pf);letter-spacing:-1px;opacity:.9;min-width:44px;text-align:center}.ptype .pn small{display:block;font:700 11px/1.2 var(--pf);letter-spacing:0;margin-top:3px}
-.ptype>div{word-break:keep-all;text-wrap:balance}.ptype b{display:block;font:800 17px/1.25 var(--pf)}.ptype small{display:block;font-size:12.5px;line-height:1.4;opacity:.88;margin-top:2px}
-.box{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}
-.stime{font:700 34px/1 var(--pf);letter-spacing:-1px}
-.stime small{font-size:13px;color:#888;font-weight:500;letter-spacing:0;margin-left:6px}
-.sbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:12px 0 8px;gap:2px}
-.sbar i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#555}
-.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--a);margin-right:5px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.kv .box{margin:0}
-.kv b{display:block;font:800 26px/1.3 var(--pf)}
-.kv small{color:#777;font-size:12px}
-.path{list-style:none;margin:0;padding:0;font-size:13px}
-.path li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eee}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:#d4d4da;margin:0 auto 20px}
+.sheet .rmeta{margin:0 0 8px;font-size:13px;color:var(--ink3)}
+.sheet .rtype{margin:0 0 24px}
+.sheet .rtype h2{margin:0;font:700 24px/1.3 var(--pf);letter-spacing:-.02em;text-wrap:balance}
+.sheet .rtype h2 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);margin-right:10px;vertical-align:3px}
+.sheet .rtype p{margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--ink2)}
+.box{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.sheet .bh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sheet .bh b{font-size:15px;font-weight:600}.sheet .bh span{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.dep svg,.hrs svg{display:block;width:100%;height:auto;overflow:visible}
+.dep text,.hrs text{font-family:var(--pf);font-size:11px;fill:var(--ink3);font-variant-numeric:tabular-nums}
+.dep .lab5{fill:var(--pc);font-weight:600;font-size:12px}.dep .zone{fill:var(--pc);fill-opacity:.8;font-weight:500}.dep .num{font-size:10px}
+.sheet .leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:13px;color:var(--ink2)}
+.sheet .leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--a);margin-right:6px;vertical-align:1px}
+.sheet .leg b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:2px}
+.stc .stl{margin:0;font-size:13px;color:var(--ink3)}
+.stc .stn{font:700 28px/1.2 var(--pf);letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stc .sts{margin:2px 0 16px;font-size:13px;color:var(--ink2)}
+.rows{padding:4px 16px}
+.rows .row{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.rows .row:first-child{border:0}
+.rows .row span{font-size:15px}.rows .row span small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.rows .row b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.rows .row b small{font-size:13px;color:var(--ink3);font-weight:400;margin-left:2px}
+.path{list-style:none;margin:0;padding:0}
+.box.pl{padding:4px 16px}
+.path li{display:flex;align-items:center;gap:10px;min-height:40px;border-top:1px solid var(--line);font-size:14px}
 .path li:first-child{border:0}
-.path i{width:10px;height:10px;border-radius:3px;background:var(--a);flex:none}
-.path em{margin-left:auto;font-style:normal;font-size:11px;color:#999}
-.path em.s{color:#e8331c;font-weight:700}
-.sheet p{font-size:13.5px;color:#444;margin:0 0 12px}
-.sheet .go{width:100%;border-radius:14px;padding:13px;background:#111;color:#fff;font-weight:700;margin-bottom:8px}
-.sheet .re{width:100%;border-radius:14px;padding:12px;background:#e4e4ea;color:#111;font-weight:500}
-.sheet .dash{display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:8px;background:#fff;border:1.5px solid #111;font-weight:700}
+.path .n{width:16px;text-align:right;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;flex:none}
+.path i{width:8px;height:8px;border-radius:50%;background:var(--a);flex:none}
+.path em{margin-left:auto;font-style:normal;font-size:12px;color:var(--ink3);flex:none}
+.path em.s{color:var(--ink2)}
+.sheet p.rmsg{font-size:14px;line-height:1.65;color:var(--ink2);margin:20px 0 24px}
+.sheet .go,.sheet .re{display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;height:48px;border:0;border-radius:12px;font:600 16px var(--pf);margin-bottom:8px;text-decoration:none;cursor:pointer}
+.sheet .go{background:var(--ink);color:#fff}.sheet .re{background:#e6e6eb;color:var(--ink);font-weight:500}
+.sheet .dash{background:color-mix(in srgb,var(--pc) 12%,#fff);color:color-mix(in srgb,var(--pc) 80%,#000);font-weight:600}
+.sheet .dash svg{width:16px;height:16px}
 /* main hand-off */
 .main{position:fixed;inset:0;z-index:35;background:#0f0f0f;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .6s}
 .main.on{opacity:1;pointer-events:auto}
@@ -282,7 +291,7 @@ body:has(.main.on) .hud .brand,body:has(.main.on) #skip,body:has(.main.on) #sndb
 .srch button{font-size:28px;line-height:1;padding:0 6px}
 .srch input{flex:1;height:38px;border-radius:99px;border:0;background:#272727;color:#fff;padding:0 16px;font:16px var(--pf);outline:none}   /* 16px 미만이면 iPhone Safari가 입력할 때 화면을 확대함 */
 .hint2{color:#aaa;font-size:13px;padding:10px 14px}
-.path .pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.path .pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 /* phone focus mode + held-phone cleanup */
 #fbg{position:fixed;inset:0;z-index:24;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
 body.focus #fbg{opacity:1}
@@ -947,6 +956,41 @@ const trailRun=P=>{let n=0;for(let i=P.length-1;i>=0&&P[i].tp===P[P.length-1].tp
 const postRun=P=>Math.min(trailRun(P),Math.max(0,P.length-MINP));
 // 가장 길게 같은 주제를 연속으로 본 횟수
 const longestRun=P=>{let best=0,n=0;P.forEach((p,i)=>{n=i&&P[i-1].tp===p.tp?n+1:1;best=Math.max(best,n)});return best};
+// 결과 시트 전용 주제 색(원색보다 차분하게). 없는 주제는 TOPIC 색
+const PAL={music:'#e2607f',entertainment:'#d9a441',news:'#7a849c',economy:'#2f9a85',science:'#3a9fbf',food:'#e8845a',travel:'#5b86d6',arts:'#b689cf',sports:'#74ad5e',gaming:'#8270e0',history:'#a58466',health:'#d27a9a'};
+// 오늘 피드의 수심: 점 하나 = 영상 하나. 같은 주제를 이어 볼수록 아래로 가라앉고, 새 주제면 수면으로. 맨 아래 띠 = 5번 연속(갇힘)
+function depthSVG(P,surf,C){
+  const W=318,top=34,step=24,px=14,N=P.length,R=[];P.forEach((p,i)=>R.push(i&&P[i-1].tp===p.tp?R[i-1]+1:1));
+  const X=i=>px+(N>1?i*(W-2*px)/(N-1):(W/2-px)),Y=r=>top+(Math.min(r,6)-1)*step,bot=Y(5)+step*.9,H=bot+46;
+  const pts=R.map((r,i)=>[X(i),Y(r)]);let d=`M${pts[0]}`;
+  for(let i=0;i<N-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6,Math.max(top,p1[1]+(p2[1]-p0[1])/6)],c2=[p2[0]-(p3[0]-p1[0])/6,Math.max(top,p2[1]-(p3[1]-p1[1])/6)];d+=`C${c1} ${c2} ${p2}`}
+  let wave=`M0,${top}`;for(let x=4;x<=W;x+=4)wave+=`L${x},${(top+Math.sin(x/9)*1.6).toFixed(2)}`;
+  const bands=[1,2,3,4].map(r=>`<rect x="0" y="${Y(r)}" width="${W}" height="${step}" fill="var(--pc)" fill-opacity="${(.025*r).toFixed(3)}"/>`).join('')+`<rect x="0" y="${Y(5)}" width="${W}" height="${(bot-Y(5)).toFixed(1)}" fill="var(--pc)" fill-opacity=".14"/>`;
+  const deep=Math.max(...R),di=R.lastIndexOf(deep),[dx,dy]=pts[di],stuck=!surf&&deep>=5,rr=N>12?5:7;
+  const bx=N>MINP?(X(MINP-1)+X(MINP))/2:null,ticks=[...new Set([0,4,9,14,19,N-1])].filter(i=>i<N);
+  const note=stuck?`<circle cx="${dx}" cy="${dy}" r="${rr+7}" fill="none" stroke="var(--pc)" stroke-opacity=".35" stroke-width="2"/><text class="lab5" x="${dx-rr-12}" y="${dy+4}" text-anchor="end">여기서 갇힘</text>`
+    :deep>1?`<text class="lab5" x="${Math.min(W-2,Math.max(2,dx))}" y="${dy+rr+16}" text-anchor="${dx>W-60?'end':dx<60?'start':'middle'}">가장 깊이 ${deep}번</text>`:'';
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="같은 주제를 연속으로 본 횟수의 변화">
+    <clipPath id="rcl"><rect x="0" y="0" width="${W}" height="${bot}" rx="12"/></clipPath><g clip-path="url(#rcl)">${bands}</g>
+    <path d="${wave}" fill="none" stroke="var(--pc)" stroke-opacity=".5" stroke-width="1.4"/>
+    <text x="0" y="${top-12}">수면 · 새 주제</text><text class="zone" x="8" y="${Y(5)+step*.6}">5번 연속 · 알고리즘에 갇히는 깊이</text>
+    ${bx!=null?`<line x1="${bx}" x2="${bx}" y1="${top+4}" y2="${bot+22}" stroke="rgba(22,22,26,.14)" stroke-dasharray="2 3"/><text class="num" x="${bx-6}" y="${bot+18}" text-anchor="end">기본 5개</text><text class="num" x="${bx+6}" y="${bot+18}">더 본 영상</text>`:''}
+    ${N>1?`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+    ${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${rr}" fill="${C(P[i].tp)}" stroke="#fff" stroke-width="2.4"/>`).join('')}
+    ${note}${ticks.map(i=>`<text class="num" x="${X(i)}" y="${H-6}" text-anchor="middle">${i+1}</text>`).join('')}</svg>`}
+// 스크린 타임: 아이폰처럼 한 시간에 막대 하나, 그 시간에 본 주제별 분을 위로 쌓음(10시부터 폰을 내려놓은 시각까지)
+function hoursSVG(P,C,end){
+  const B=window.TL?TL.blocks(P):[],H0=10,H1=Math.max(24,Math.ceil(end/60)),n=H1-H0,W=318,Hh=96,gap=n>16?3:4,bw=(W-gap*(n-1))/n,top=8,y=m=>top+Hh-Math.min(60,m)/60*Hh;
+  const per=[...Array(n)].map(()=>({})),order=[...new Set(P.map(p=>p.tp))];
+  B.forEach(({p,from,to})=>{for(let h=H0;h<H1;h++){const a=Math.max(from,h*60),b=Math.min(to,(h+1)*60);if(b>a)per[h-H0][p.tp]=(per[h-H0][p.tp]||0)+(b-a)}});
+  const bars=per.map((m,i)=>{const x=(i*(bw+gap)).toFixed(1);let acc=0;const parts=order.filter(k=>m[k]>.5).map(k=>{const r=`<rect x="${x}" y="${y(acc+m[k]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Math.min(60,acc+m[k])-Math.min(60,acc))/60*Hh}" fill="${C(k)}"/>`;acc+=m[k];return r});
+    return parts.length?`<clipPath id="rhc${i}"><rect x="${x}" y="${y(acc).toFixed(1)}" width="${bw.toFixed(1)}" height="${(top+Hh-y(acc)).toFixed(1)}" rx="3"/></clipPath><g clip-path="url(#rhc${i})">${parts.join('')}</g>`
+      :`<rect x="${x}" y="${top+Hh-2}" width="${bw.toFixed(1)}" height="2" rx="1" fill="#e6e6eb"/>`}).join('');
+  const lab=[];for(let h=H0;h<H1;h+=4)lab.push(`<text x="${((h-H0)*(bw+gap)).toFixed(1)}" y="${top+Hh+18}">${h===H0?'10시':h%24===0?'0시':h%24}</text>`);
+  return `<svg viewBox="0 0 ${W+30} ${top+Hh+24}" role="img" aria-label="시간별 스크린 타임">
+    ${[0,30,60].map(m=>`<line x1="0" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="rgba(22,22,26,${m?'.07':'.14'})"${m===30?' stroke-dasharray="2 3"':''}/>`).join('')}
+    <text x="${W+6}" y="${y(60)+4}">60분</text><text x="${W+6}" y="${y(30)+4}">30분</text>${bars}${lab.join('')}</svg>`}
 function showResult(){
   setStep(3);tip('');
   const sim=picks.slice(1).filter(p=>p.similar).length,cnt={};picks.forEach(p=>cnt[p.tp]=(cnt[p.tp]||0)+1);
@@ -969,16 +1013,18 @@ function showResult(){
   // 발표 세션(?s=코드)으로 들어왔을 때만: 14기 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
   const q=new URLSearchParams(location.search),sc=String(q.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
   const dash=sc?`classroom/screen.html?s=${sc}&view${q.has('local')?'&local':''}`:'';
-  const sheet=document.createElement('div');sheet.className='sheet';
-  sheet.innerHTML=`<div class="grab"></div><h3>오늘 스크린 타임 · 12월 19일 토요일</h3><h2>오늘 영상 <b>${N}개</b>를 봤고<br>같은 주제를 최대 <b>${run}번</b> 연속 봤어요</h2>
-  <div class="ptype" style="--pc:${ptype[2]}"><span class="pn">${surfer?`${N}<small>개 완주</small>`:`${run}<small>연속</small>`}</span><div><b>${ptype[0]}</b><small>${ptype[1]}</small></div></div>
-  <div class="box"><div class="stime">${h?h+'시간 ':''}${m}분<small>${fmt(wakeM)}에 깨서 ${T0+mins>=1440?'새벽 ':''}${fmt(mins)}까지</small></div>
-  <div class="sbar">${Object.entries(cnt).map(([k,n])=>`<i style="flex:${n};background:${TOPIC[k][1]}"></i>`).join('')}</div>
-  <div class="legend">${Object.entries(cnt).map(([k,n])=>`<span style="--a:${TOPIC[k][1]}">${TOPIC[k][0]} ${n}편</span>`).join('')}</div></div>
-  <div class="kv"><div class="box"><b>${bias}</b><small>체험 편향 지수</small></div><div class="box"><b>${bat}%</b><small>남은 배터리</small></div></div>
-  <div class="box"><ol class="path">${picks.map((p,i)=>`<li style="--a:${TOPIC[p.tp][1]}"><i></i><span class="pt">${E(p.t)}</span><em class="${p.similar?'s':''}">${i?p.similar?'같은 주제':'새 주제':'첫 선택'}</em></li>`).join('')}</ol></div>
-  <p>${msg}</p><button class="go" id="toMain">그럼 진짜 내 피드는 어떨까?</button><button class="re" id="retry">다시 해보기</button>${dash?`<a class="re dash" href="${dash}" target="_blank" rel="noopener">14기 결과 바로보기 ›</a>`:''}`;
-  window.CHAT?.resultExtra(sheet,picks);window.TL?.render(sheet,picks);window.COLLECT?.onResult(sheet);app.appendChild(sheet);requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.classList.add('on')));
+  const sheet=document.createElement('div');sheet.className='sheet';sheet.style.setProperty('--pc',ptype[2]);
+  const C=k=>PAL[k]||TOPIC[k][1],end=window.TL?TL.now():T0+mins,late=end>=1440;
+  sheet.innerHTML=`<div class="grab"></div><p class="rmeta">12월 19일 토요일 · 스크린 타임</p>
+  <div class="rtype"><h2><i></i>${ptype[0]}</h2><p>${ptype[1]}</p></div>
+  <div class="box dep"><div class="bh"><b>오늘 피드의 수심</b><span>영상 ${N}개 · ${surfer?`${N}개 완주`:`최대 ${run}번 연속`}</span></div>${depthSVG(picks,surfer,C)}
+    <div class="leg">${Object.entries(cnt).map(([k,n])=>`<span style="--a:${C(k)}">${TOPIC[k][0]}<b>${n}</b></span>`).join('')}</div></div>
+  <div class="box stc"><p class="stl">스크린 타임</p><div class="stn">${h?h+'시간 ':''}${m}분</div><p class="sts">${fmt(wakeM)}에 깨서 ${late?'새벽 ':''}${fmt(mins)}까지</p><div class="hrs">${hoursSVG(picks,C,end)}</div></div>
+  <div class="box rows"><div class="row"><span>체험 편향 지수<small>0 골고루 · 100 한 주제만</small></span><b>${bias}<small>/ 100</small></b></div>
+    <div class="row"><span>남은 배터리</span><b>${bat}%</b></div></div>
+  <div class="box pl"><ol class="path">${picks.map((p,i)=>`<li style="--a:${C(p.tp)}"><span class="n">${i+1}</span><i></i><span class="pt">${E(p.t)}</span><em class="${p.similar?'s':''}">${i?p.similar?'같은 주제':'새 주제':'첫 선택'}</em></li>`).join('')}</ol></div>
+  <p class="rmsg">${msg}</p><button class="go" id="toMain">그럼 진짜 내 피드는 어떨까?</button><button class="re" id="retry">다시 해보기</button>${dash?`<a class="re dash" href="${dash}" target="_blank" rel="noopener">14기 결과 바로보기<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>`:''}`;
+  window.CHAT?.resultExtra(sheet,picks);window.COLLECT?.onResult(sheet);app.appendChild(sheet);requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.classList.add('on')));
   sheet.querySelector('#toMain').onclick=goMain;sheet.querySelector('#retry').onclick=()=>location.reload()}
 async function goMain(){
   setStep(4);cta();tip('');stopPlayer();const h=$('#hold');

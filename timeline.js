@@ -52,4 +52,8 @@ window.TL=(()=>{
     box.addEventListener('focusin',e=>{const el=e.target.closest('[data-k]');if(el)show(el)});
     box.addEventListener('focusout',hide);
     const first=sheet.querySelector('.box');first?first.after(box):sheet.appendChild(box)}
-  return {render,chats:()=>chats.slice()}})();
+  // 결과 시트의 시간별 스크린 타임 막대용: 영상마다 [시작, 끝] (하루 0시부터의 분)
+  function blocks(picks){const end=now(),wake=IX.T0+(IX.wakeM||0),log=window.DAY?.log||[];
+    return picks.map((p,i)=>{const from=p.at??wake,sk=log.find(l=>l.k===i+1),to=sk?sk.from+sk.add:(picks[i+1]?.at??end);
+      return {p,from,to:Math.max(from,Math.min(to,end))}})}
+  return {render,blocks,now,chats:()=>chats.slice()}})();
