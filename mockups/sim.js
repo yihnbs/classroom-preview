@@ -13,10 +13,13 @@ window.SIM = (() => {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   let people = [], listeners = [], t0 = 0, doneAt = 0, live = false;
+  // 속도: 기본은 실제 수업처럼(인트로 도입부 30초~2분 뒤 첫 선택, 영상 하나에 15~45초). 주소에 ?fast를 붙이면 예전처럼 빠르게 훑어봄
+  const FAST = new URLSearchParams(location.search).has('fast');
+  const FIRST = FAST ? [600, 8000] : [30000, 120000], GAP = FAST ? [2600, 6800] : [15000, 45000];
   function reset(now) {
     t0 = now; doneAt = 0;
-    // 실제 규칙처럼 최소 5개, 절반쯤은 5개에서 그만 보기·나머지는 6~10개까지 더 봄
-    people = NAMES.map((name, i) => ({ i, name, picks: [], tp: null, run: 0, lv: 0, done: false, goal: 5 + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 10)), at: now, next: now + rnd(600, 8000) }));
+    // 실제 규칙처럼 최소 5개, 절반쯤은 5개에서 그만 보기·나머지는 6~15개까지 더 봄
+    people = NAMES.map((name, i) => ({ i, name, picks: [], tp: null, run: 0, lv: 0, done: false, goal: 5 + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 10)), at: now, next: now + rnd(...FIRST) }));
     listeners.forEach(f => f({ type: 'reset' }));
   }
   function tick(now) {
@@ -29,7 +32,7 @@ window.SIM = (() => {
       const tp = same ? p.tp : pick(KEYS.filter(k => k !== p.tp));
       const from = p.lv;
       p.run = same ? p.run + 1 : 1; p.lv = Math.min(5, p.run);
-      p.tp = tp; p.picks.push(tp); p.at = now; p.next = now + rnd(2600, 6800);
+      p.tp = tp; p.picks.push(tp); p.at = now; p.next = now + rnd(...GAP);
       if (p.picks.length >= p.goal || Math.min(p.run, p.picks.length - 5) >= 5) p.done = true;   // 실제 규칙처럼 기본 5개 뒤로 5번 연속이면 그 자리에서 끝
       listeners.forEach(f => f({ type: 'pick', p, from, to: p.lv, run: p.run, tp }));
     }
