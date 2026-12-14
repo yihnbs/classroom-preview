@@ -1,6 +1,6 @@
 // 시안용 가짜 참가자 시뮬레이션 (A·B 공통).
 // 주소에 ?s=세션코드가 있으면 classroom/live.js가 attach()로 붙어서 가짜 대신 실제 참가 기록(Firebase 또는 ?local)을 흘려 줌.
-// 사람 p = {i, name, picks:[주제], tp:지금 주제, run:지금 연속 횟수, lv:min(run,5) = 계단 칸/고리, done:그만 보기 눌렀나}
+// 사람 p = {i, name, picks:[주제], tp:지금 주제, run:지금 연속 횟수, lv:min(run,5) = 계단 칸/고리, done:5개 다 봤나}
 // 이벤트 = {type:'reset'} | {type:'pick', p, from:이전 lv, to:새 lv, run, tp}
 window.SIM = (() => {
   const TOPICS = {
@@ -18,8 +18,8 @@ window.SIM = (() => {
   const FIRST = FAST ? [600, 8000] : [30000, 120000], GAP = FAST ? [2600, 6800] : [15000, 45000];
   function reset(now) {
     t0 = now; doneAt = 0;
-    // 실제 규칙처럼 최소 5개, 절반쯤은 5개에서 그만 보기·나머지는 6~15개까지 더 봄
-    people = NAMES.map((name, i) => ({ i, name, picks: [], tp: null, run: 0, lv: 0, done: false, goal: 5 + (Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 10)), at: now, next: now + rnd(...FIRST) }));
+    // 실제 규칙처럼 모두 딱 5개만 보고 끝
+    people = NAMES.map((name, i) => ({ i, name, picks: [], tp: null, run: 0, lv: 0, done: false, goal: 5, at: now, next: now + rnd(...FIRST) }));
     listeners.forEach(f => f({ type: 'reset' }));
   }
   function tick(now) {
@@ -33,7 +33,7 @@ window.SIM = (() => {
       const from = p.lv;
       p.run = same ? p.run + 1 : 1; p.lv = Math.min(5, p.run);
       p.tp = tp; p.picks.push(tp); p.at = now; p.next = now + rnd(...GAP);
-      if (p.picks.length >= p.goal || Math.min(p.run, p.picks.length - 5) >= 5) p.done = true;   // 실제 규칙처럼 기본 5개 뒤로 5번 연속이면 그 자리에서 끝
+      if (p.picks.length >= p.goal) p.done = true;   // 5개를 다 보면 끝
       listeners.forEach(f => f({ type: 'pick', p, from, to: p.lv, run: p.run, tp }));
     }
     const done = people.every(p => p.done);

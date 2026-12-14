@@ -729,9 +729,9 @@ function phoneLock(){return new Promise(done=>{
 
 /* ---------- phone app (real videos) ---------- */
 const app=$('#app');
-// 최소 5개는 골라야 결과를 볼 수 있고, 그 뒤로는 '그만 보기'를 누를 때까지 계속 볼 수 있음(안전장치로 최대 20개)
+// 영상은 딱 5개. 5번째를 고르면 바로 끝나고 결과 시트가 뜸(발표자 마감은 그 전에도 끝냄)
 const MINP=5,CAPP=20;let stopped=false;
-const pickTip=()=>picks.length<MINP?`(선택 ${picks.length}/${MINP})`:`(${picks.length}개 봤어요 · 그만 보려면 오른쪽 아래 '그만 보기')`;
+const pickTip=()=>`(선택 ${Math.min(picks.length,MINP)}/${MINP})`;
 let picks=[],weights={},seen=new Set(),cur=null,list=[],feedList=[],searchList=[],busy=false,bias=0,player=null,feedTopic=null,feedN=0,feedSrc=[];
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 50% 42%)`};
 const av=(ch,sm)=>{const u=(CHS[ch]||[])[1];return `<span class="av${sm?' sm':''}" style="--c:${hue(ch)}">${E((ch.trim()[0]||'?').toUpperCase())}${u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`};
@@ -927,17 +927,18 @@ function scrollHint(){clearTimeout(hintT);$('.shint')?.remove();
     const off=()=>{h.classList.remove('on');setTimeout(()=>h.remove(),400)};wf.addEventListener('scroll',()=>{if(wf.scrollTop>40)off()},{passive:true});setTimeout(off,6000)},3500)}
 // '그만 보기' 버튼: 5개 이상 골랐을 때만, 유튜브 화면(.view) 안 오른쪽 아래에. 화면을 다시 그리면 같이 사라지므로 그릴 때마다 붙임
 let stopSeen=false;
-function stopBtn(){const vw=app.querySelector('.view');if(!vw||stopped||picks.length<MINP||vw.querySelector('.stopb'))return;
+function stopBtn(){return;   // 5개에서 자동으로 끝나므로 '그만 보기'는 안 씀(예전 방식으로 돌릴 때를 위해 아래는 남겨 둠)
+  const vw=app.querySelector('.view');if(!vw||stopped||picks.length<MINP||vw.querySelector('.stopb'))return;
   vw.insertAdjacentHTML('beforeend',`<button class="stopb${stopSeen?'':' new'}" type="button"><i></i>그만 보기<small>${picks.length}개 봄</small></button>`);stopSeen=true;
   vw.querySelector('.stopb').onclick=e=>{e.stopPropagation();finish('user')}}
-// 끝내기: why = 'user'(그만 보기) | 'cap'(최대 개수) | 'host'(발표자가 마감). 눈을 감았다 뜨면서 폰을 내려놓고 결과 시트
+// 끝내기: why = 'done'(5개 다 봄) | 'host'(발표자가 마감) | 'user'·'cap'·'streak'(예전 방식, 지금은 안 씀). 눈을 감았다 뜨면서 폰을 내려놓고 결과 시트
 async function finish(why){
   if(stopped||!picks.length||(why!=='host'&&picks.length<MINP))return;
   for(let i=0;i<30&&busy;i++)await wait(200);   // 고르는 연출 중이면 끝난 뒤에
   if(stopped)return;stopped=true;busy=true;clearTimeout(hintT);$('.shint')?.remove();app.querySelector('.stopb')?.remove();
   window.CHAT?.close?.();try{player&&player.pauseVideo()}catch(e){}tip('');
   const late=T0+mins>=1440?'새벽 ':'';
-  $('#eyetxt').innerHTML=`<div>${late}${fmt(mins)}, 폰을 내려놓았어요<small>${why==='host'?'발표자가 실험을 마감했어요':why==='streak'?`기본 5개를 본 뒤 같은 주제(${TOPIC[picks[picks.length-1].tp][0]})를 5번 연속 봤어요`:why==='cap'?`영상 ${picks.length}개 동안 한 번도 알고리즘에 안 갇혔어요`:`영상 ${picks.length}개를 보고 그만 보기를 눌렀어요`}</small></div>`;
+  $('#eyetxt').innerHTML=`<div>${late}${fmt(mins)}, 폰을 내려놓았어요<small>${why==='host'?'발표자가 실험을 마감했어요':why==='streak'?`기본 5개를 본 뒤 같은 주제(${TOPIC[picks[picks.length-1].tp][0]})를 5번 연속 봤어요`:why==='done'?`영상 ${MINP}개를 다 봤어요`:why==='cap'?`영상 ${picks.length}개 동안 한 번도 알고리즘에 안 갇혔어요`:`영상 ${picks.length}개를 보고 그만 보기를 눌렀어요`}</small></div>`;
   await eyeTo(0,450);$('#eyetxt').classList.add('on');await wait(1300);stopPlayer();
   $('#eyetxt').classList.remove('on');await eyeTo(1,500);eye(1);
   showResult();busy=false;window.CHAT?.onStop?.(picks);window.COLLECT?.onStop?.(picks)}
@@ -953,10 +954,8 @@ async function pickVideo(v,src){
   cur=v;list=genNext();
   if(first)renderWatch();else{renderWatch();await phoneTime()}
   busy=false;window.CHAT?.onPick(v,src,picks);
-  // 처음 5개는 기본으로 다 보고, 6번째부터 같은 주제를 5번 연속 고르면 그 자리에서 끝(알고리즘에 갇힘). 아니면 5개부터 '그만 보기'로 직접 끝냄
-  if(postRun(picks)>=MINP)return finish('streak');
-  if(picks.length===MINP)tip(`5개를 다 봤어요. 더 봐도 되고, 그만 보려면 오른쪽 아래 '그만 보기'를 누르세요`);
-  if(picks.length>=CAPP)finish('cap')}
+  // 5번째 영상을 고르면 그 영상을 잠깐 보여 준 뒤 끝
+  if(picks.length>=MINP){busy=true;await wait(1800);busy=false;finish('done')}}
 // 지금 보고 있는 주제를 몇 번 연속 보고 있나(끝에서부터)
 const trailRun=P=>{let n=0;for(let i=P.length-1;i>=0&&P[i].tp===P[P.length-1].tp;i--)n++;return n};
 // 처음 5개는 기본으로 다 보고, 6번째부터 센 '지금 같은 주제 연속 횟수'. 이게 5가 되면 끝(가장 빨라도 10번째)
@@ -1019,7 +1018,7 @@ function showResult(){
   const ptype=surfer?['알고리즘을 벗어난 서퍼',`기본 5개 뒤로 영상 ${N-MINP}개를 더 보는 동안 한 번도 같은 주제에 5번 연속 빠지지 않았어요. 파도를 골라 타는 사람!`,'#0e8f8a']:pt;
   // 발표 세션(?s=코드)으로 들어왔을 때만: 14기 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
   const q=new URLSearchParams(location.search),sc=String(q.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
-  const dash=sc?`classroom/screen.html?s=${sc}&view${q.has('local')?'&local':''}`:'';
+  const dash=sc?`mockups/stairs-a.html?s=${sc}&view${q.has('local')?'&local':''}`:'';
   const sheet=document.createElement('div');sheet.className='sheet';sheet.style.setProperty('--pc',ptype[2]);
   const C=k=>PAL[k]||TOPIC[k][1],end=window.TL?TL.now():T0+mins,late=end>=1440;
   sheet.innerHTML=`<div class="grab"></div><p class="rmeta">12월 19일 토요일 · 스크린 타임</p>

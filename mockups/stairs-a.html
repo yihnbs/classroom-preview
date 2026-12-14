@@ -25,6 +25,16 @@
   .ev b{font-weight:700}.ev .up{color:#e8573f;font-weight:800}.ev .dn{color:#5a9b7a;font-weight:700}
   @keyframes evin{from{opacity:0;transform:translateX(-30px) scale(.9)}}
   .tag{position:fixed;right:40px;top:110px;font-size:12px;color:#b39a86}
+  /* 발표자 카드(?host): QR · 세션 코드 · 마감. 보기 전용(?view)과 가짜 시연(주소에 s·host 없음)에서는 안 보임 */
+  .host{position:fixed;left:40px;top:130px;width:176px;background:#fffaf4;border:1px solid #f0dfcc;border-radius:16px;padding:12px;display:grid;gap:10px}
+  .host[hidden]{display:none}
+  .host .qr{background:#fff;border-radius:8px;padding:8px;aspect-ratio:1;display:grid;place-items:center}
+  .host .qr img,.host .qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+  .host .cd{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:#8a6f5c}
+  .host .cd b{font-size:24px;letter-spacing:3px;color:#2a2320;font-variant-numeric:tabular-nums}
+  .host button{height:36px;border:0;border-radius:10px;background:#2a2320;color:#fff;font:600 13px Pretendard,system-ui,sans-serif;cursor:pointer}
+  .host button:disabled{background:#e6dbcf;color:#8a6f5c;cursor:default}
+  .host .nw{background:transparent;color:#8a6f5c;height:24px;font-weight:500}
 </style>
 </head>
 <body>
@@ -41,6 +51,12 @@
   </div>
 </div>
 <div class="tag" id="tag">시안 A · 가짜 참가자 30명</div>
+<div class="host" id="host" hidden>
+  <div class="qr" id="qr"></div>
+  <div class="cd"><span>입장 코드</span><b id="code">----</b></div>
+  <button id="stopAll" type="button">마감 · 모두 결과 보기</button>
+  <button class="nw" id="newCode" type="button">새 코드로 시작</button>
+</div>
 <div class="ticker" id="tk"></div>
 <script src="sim.js"></script>
 <script>
@@ -180,11 +196,43 @@ function frame(now) {
 function burst(x, y) { for (let i = 0; i < 16; i++) { const a = Math.random() * 7; sparks.push({ x, y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6 - 1.5, r: 4 + Math.random() * 4, t: 0, c: ['#ffd25e', '#ff8a6b', '#fff'][i % 3] }) } }
 addEventListener('resize', layout); layout(); requestAnimationFrame(frame);
 </script>
-<!-- ?s=세션코드: 가짜 대신 실제 참가 기록으로 (classroom/live.js) -->
+<!-- 실제 수업 연결 (classroom/live.js · shared.js)
+  ?host        발표자: 세션을 만들거나(이 브라우저에서 쓰던 코드를 이어서) QR·입장 코드·마감 버튼을 띄우고 실시간으로 받음
+  ?s=코드&view 참가자: 도입부 결과의 '14기 결과 바로보기'로 들어와서 보기만 함(QR·버튼 없음)
+  ?s=코드      그 세션을 보기만 함(발표자 카드 없음)
+  아무것도 없으면 가짜 참가자 시연(?fast = 빠르게). ?local = Firebase 대신 같은 컴퓨터의 탭끼리 시험 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
-const code = new URLSearchParams(location.search).get('s');
-if (code) import('../classroom/live.js').then(m => m.connect(code, window.SIM, { onStatus: t => { document.getElementById('tag').textContent = '시안 A · ' + t } }))
-  .catch(e => { console.warn(e); document.getElementById('tag').textContent = '시안 A · 연결 실패'; });
+const qs = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const tag = t => { $('tag').textContent = t };
+async function main() {
+  if (!qs.has('host') && !qs.get('s')) return;   // 가짜 시연
+  const sh = await import('../classroom/shared.js'), live = await import('../classroom/live.js');
+  if (!qs.has('host')) return live.connect(qs.get('s'), window.SIM, { onStatus: tag });
+  const store = await sh.openStore(), KEY = 'ebt:screen-code';
+  let code = sh.cleanCode(qs.get('s')) || localStorage.getItem(KEY) || sh.newCode(), meta = await store.getMeta(code);
+  // 닫힌 세션이거나 남이 만든 세션이면(마감·새 코드 권한이 없음) 새로 만듦
+  if (meta && (!meta.active || (store.mode === 'firebase' && meta.owner !== store.uid))) { code = sh.newCode(); meta = null; }
+  if (!meta) await store.createSession(code);
+  localStorage.setItem(KEY, code);
+  const p = new URLSearchParams(location.search); p.set('s', code); history.replaceState(null, '', '?' + p.toString().replace(/=(&|$)/g, '$1'));
+  $('host').hidden = false; $('code').textContent = code;
+  const url = new URL(`../?s=${code}${qs.has('local') ? '&local' : ''}`, location.href).href;
+  if (window.QRCode) new QRCode($('qr'), { text: url, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M });
+  else $('qr').textContent = url;
+  store.watchMeta(code, m => { const b = $('stopAll'); b.disabled = !!m?.stop; b.textContent = m?.stop ? '마감했어요' : '마감 · 모두 결과 보기'; });
+  $('stopAll').onclick = async () => {
+    if (!confirm('지금 고르는 사람들도 모두 결과 화면으로 넘길까요?')) return;
+    try { await store.stopAll(code) } catch (e) { console.warn(e); alert('마감하지 못했어요.') }
+  };
+  $('newCode').onclick = async () => {
+    if (!confirm(`지금 세션(${code})을 닫고 새 코드로 시작할까요?`)) return;
+    try { await store.closeSession(code) } catch (e) { console.warn(e) }
+    localStorage.removeItem(KEY); p.delete('s'); location.search = '?' + p.toString().replace(/=(&|$)/g, '$1');
+  };
+  await live.connect(code, window.SIM, { onStatus: tag });
+}
+main().catch(e => { console.warn(e); tag('연결 실패') });
 </script>
 </body>
 </html>
