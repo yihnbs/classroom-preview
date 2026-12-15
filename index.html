@@ -234,15 +234,6 @@ svg{width:22px;height:22px;flex:none}
 .sheet p.rmsg{font-size:14px;line-height:1.65;color:var(--ink2);margin:20px 0 24px}
 .sheet .go,.sheet .re{display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;height:48px;border:0;border-radius:12px;font:600 16px var(--pf);margin-bottom:8px;text-decoration:none;cursor:pointer}
 .sheet .go{background:var(--ink);color:#fff}.sheet .re{background:#e6e6eb;color:var(--ink);font-weight:500}
-.sheet .dash{background:color-mix(in srgb,var(--pc) 12%,#fff);color:color-mix(in srgb,var(--pc) 80%,#000);font-weight:600}
-.sheet .dash svg{width:16px;height:16px}
-/* 14기 결과 덮개(대시보드 + 본편으로 가는 버튼) */
-.dashov{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#fff}
-.dashov iframe{flex:1;width:100%;border:0;background:#fff}
-.dashov .dbar{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid rgba(22,22,26,.08)}
-.dashov .dbar button{height:48px;border:0;border-radius:12px;font:600 16px var(--pf);cursor:pointer}
-.dashov .dback{padding:0 20px;background:#e6e6eb;color:#16161a;font-weight:500}
-.dashov .dgo{flex:1;max-width:420px;margin-left:auto;background:#16161a;color:#fff}
 /* main hand-off */
 .main{position:fixed;inset:0;z-index:35;background:#0f0f0f;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .6s}
 .main.on{opacity:1;pointer-events:auto}
@@ -1018,9 +1009,6 @@ function showResult(){
   // 상한(20개)까지 가는 동안 한 번도 5번 연속에 빠지지 않은 사람 = 알고리즘을 벗어난 서퍼(특별 카드)
   const surfer=N>=CAPP;
   const ptype=surfer?['알고리즘을 벗어난 서퍼',`기본 5개 뒤로 영상 ${N-MINP}개를 더 보는 동안 한 번도 같은 주제에 5번 연속 빠지지 않았어요. 파도를 골라 타는 사람!`,'#0e8f8a']:pt;
-  // 발표 세션(?s=코드)으로 들어왔을 때만: 14기 결과 대시보드를 보기 전용(view)으로 새 탭에서 열기
-  const q=new URLSearchParams(location.search),sc=String(q.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
-  const dash=sc?`mockups/stairs-a.html?s=${sc}&view${q.has('local')?'&local':''}`:'';
   const sheet=document.createElement('div');sheet.className='sheet';sheet.style.setProperty('--pc',ptype[2]);
   const C=k=>PAL[k]||TOPIC[k][1],end=window.TL?TL.now():T0+mins,late=end>=1440;
   sheet.innerHTML=`<div class="grab"></div><p class="rmeta">12월 19일 토요일 · 스크린 타임</p>
@@ -1031,18 +1019,9 @@ function showResult(){
   <div class="box rows"><div class="row"><span>체험 편향 지수<small>0 골고루 · 100 한 주제만</small></span><b>${bias}<small>/ 100</small></b></div>
     <div class="row"><span>남은 배터리</span><b>${bat}%</b></div></div>
   <div class="box pl"><ol class="path">${picks.map((p,i)=>`<li style="--a:${C(p.tp)}"><span class="n">${i+1}</span><i></i><span class="pt">${E(p.t)}</span><em class="${p.similar?'s':''}">${i?p.similar?'같은 주제':'새 주제':'첫 선택'}</em></li>`).join('')}</ol></div>
-  <p class="rmsg">${msg}</p>${dash?`<a class="re dash" id="toDash" href="${dash}" target="_blank" rel="noopener">14기 결과 바로보기<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>`:''}<button class="go" id="toMain">그럼 진짜 내 피드는 어떨까?</button><button class="re" id="retry">다시 해보기</button>`;
+  <p class="rmsg">${msg}</p><button class="go" id="toMain">그럼 진짜 내 피드는 어떨까?</button><button class="re" id="retry">다시 해보기</button>`;
   window.CHAT?.resultExtra(sheet,picks);window.COLLECT?.onResult(sheet);app.appendChild(sheet);requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.classList.add('on')));
-  sheet.querySelector('#toMain').onclick=goMain;sheet.querySelector('#retry').onclick=()=>location.reload();
-  const td=sheet.querySelector('#toDash');if(td)td.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();openDash(dash)}}
-/* 14기 결과 바로보기: 새 탭 대신 화면 위에 대시보드를 덮어 띄움. 아래 막대의 '그럼 진짜 내 피드는 어떨까?'로 바로 본편으로 이어지게(체험 결과가 이 탭에 있어야 본편에 넘길 수 있음) */
-function openDash(url){
-  if(document.querySelector('.dashov'))return;
-  const ov=document.createElement('div');ov.className='dashov';
-  ov.innerHTML=`<iframe src="${url}" title="14기 결과"></iframe><div class="dbar"><button class="dback" type="button">내 결과</button><button class="dgo" type="button">그럼 진짜 내 피드는 어떨까?</button></div>`;
-  ov.querySelector('.dback').onclick=()=>ov.remove();
-  ov.querySelector('.dgo').onclick=()=>{ov.remove();goMain()};
-  document.body.appendChild(ov)}
+  sheet.querySelector('#toMain').onclick=goMain;sheet.querySelector('#retry').onclick=()=>location.reload()}
 async function goMain(){
   setStep(4);cta();tip('');stopPlayer();const h=$('#hold');
   if(h.classList.contains('on')){h.classList.add('dive');await wait(700)}
