@@ -877,8 +877,10 @@ pdock.querySelector('.px').onclick=()=>{stopPlayer();tip(`보고 싶은 영상�
 // 아래 목록(맨 위까지 올라가 있을 때)에서 끌어내리기: 마우스는 pointer, 손가락은 touch 이벤트(목록 스크롤과 함께 쓰려고)
 function pullDown(view){
   const wf=view.querySelector('.wf');if(!wf)return;const d=dragger();let block=false;
-  wf.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&wf.scrollTop<=0){d.start(e.clientY);try{wf.setPointerCapture(e.pointerId)}catch(_){}}});
-  wf.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!d.active)return;if(!e.buttons)return d.cancel();d.move(e.clientY)});
+  // 누르자마자 포인터를 잡으면 클릭이 영상 카드가 아니라 .wf로 가서 마우스로는 영상이 안 골라짐 → 실제로 끌기 시작했을 때(6px 넘게)만 잡음
+  wf.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&wf.scrollTop<=0)d.start(e.clientY)});
+  wf.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!d.active)return;if(!e.buttons)return d.cancel();d.move(e.clientY);
+    if(d.dragged&&!wf.hasPointerCapture(e.pointerId))try{wf.setPointerCapture(e.pointerId)}catch(_){}});
   wf.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;block=d.dragged;d.end();setTimeout(()=>{block=false},0)});
   ['pointercancel','lostpointercapture'].forEach(t=>wf.addEventListener(t,e=>{if(e.pointerType==='mouse')d.cancel()}));
   wf.addEventListener('touchstart',e=>{if(wf.scrollTop<=0)d.start(e.touches[0].clientY)},{passive:true});
