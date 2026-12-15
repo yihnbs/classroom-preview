@@ -264,6 +264,15 @@ body:has(.main.on) .hud .brand,body:has(.main.on) #skip,body:has(.main.on) #sndb
 .pdock[hidden]{display:none}
 .pv{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
 .pv iframe,.pv>div{width:100%;height:100%;display:block;border:0}.pv>img{width:100%;height:100%;object-fit:cover;filter:brightness(.5)}
+/* 실제 영상 대신 '보는 척' 화면: 썸네일 + 아래 빨간 진행 막대(4초에 다 참) + 다 보면 안내 */
+.pv .fake{position:relative;width:100%;height:100%;background:#000}
+.pv .fake img{width:100%;height:100%;object-fit:cover;display:block}
+.pv .fake .fbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff40}
+.pv .fake .fbar i{display:block;height:100%;width:0;background:#f00;animation:fbar 4s linear forwards}
+@keyframes fbar{to{width:100%}}
+.pv .fake .fdone{position:absolute;inset:0;display:grid;place-items:center;background:#0008;color:#fff;font:600 14px var(--pf);opacity:0;animation:fdone .4s 4s forwards}
+@keyframes fdone{to{opacity:1}}
+.pdock.mini .pv .fake .fdone{display:none}
 .pdock .pm,.pdock .pp,.pdock .px,.pdock .ptap{display:none}
 .pdn{position:absolute;left:6px;top:6px;width:34px;height:34px;border-radius:50%;background:#0006;display:grid;place-items:center}.pdn svg{width:22px;height:22px}
 .pdock.mini{top:auto;bottom:var(--navh,66px);display:flex;align-items:center;height:58px;background:#212121;border-top:1px solid #303030;box-shadow:0 -4px 14px #0006}
@@ -819,8 +828,11 @@ function dock(m){pmode=m;pdock.hidden=!m;pdock.classList.toggle('mini',m==='mini
   if(m==='mini')syncPP()}
 function syncPP(){let on=true;try{on=player.getPlayerState()!==2}catch(e){}pdock.querySelector('.pp').innerHTML=on?PAUSE:PLAY}
 function stopPlayer(){try{player&&player.destroy()}catch(e){}player=null;pid=null;pdock.querySelector('.pv').innerHTML='<div id="yt"></div>';dock('')}
+// 실제 영상은 로딩·광고 때문에 오래 걸려서 기본은 '보는 척' 화면(썸네일 + 4초 진행 막대). 주소에 ?play를 붙이면 예전처럼 실제 YouTube 재생
+const REALPLAY=new URLSearchParams(location.search).has('play');
 async function mountPlayer(v){
   stopPlayer();pid=v.id;dock('full');pdock.querySelector('.pm b').textContent=v.t;pdock.querySelector('.pm small').textContent=v.ch;
+  if(!REALPLAY){pdock.querySelector('.pv').innerHTML=`<div class="fake"><img src="${yt(v.id)}" alt=""><div class="fbar"><i></i></div><div class="fdone">다 봤어요 · 아래에서 다음 영상을 골라 보세요</div></div>`;return}
   const ok=await loadYT();const el=$('#yt');if(!el||pid!==v.id)return;
   if(!ok||!window.YT||!YT.Player)return playerFail(v.id);
   player=new YT.Player(el,{videoId:v.id,width:'100%',height:'100%',playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1},events:{onReady:e=>{try{e.target.playVideo()}catch(_){}},onStateChange:syncPP,onError:()=>playerFail(v.id)}})}
@@ -1044,7 +1056,7 @@ $('#skip').onclick=()=>{state='skip';ringing=false;hideNudge();ALARM.stop();docu
 window.IX={T0,get mins(){return mins},get wakeM(){return wakeM},setTime,get POOL(){return POOL},TOPIC,thumb:yt,get picks(){return picks},MINP,CAPP,get stopped(){return stopped},finish,get busy(){return busy},
   pick:(v,s)=>pickVideo(v,s),tip,tipYT,pause:()=>{try{player&&document.contains(player.getIframe())&&player.pauseVideo()}catch(e){}},
   home:()=>{if(busy||!$('#hold').classList.contains('on'))return;stopPlayer();renderLauncher();tipYT()},
-  setVolume:v=>{try{player&&player.setVolume(v)}catch(e){}},nowTitle:()=>player&&cur&&pmode?cur.t:null,
+  setVolume:v=>{try{player&&player.setVolume(v)}catch(e){}},nowTitle:()=>(player||!REALPLAY)&&cur&&pmode?cur.t:null,
   playing:()=>{try{return player.getPlayerState()===1}catch(e){return false}},togglePlay:()=>{try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){}}};
 $('#again').onclick=()=>location.reload();
 
