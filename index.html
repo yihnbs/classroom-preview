@@ -270,9 +270,10 @@ body:has(.main.on) .hud .brand,body:has(.main.on) #skip,body:has(.main.on) #sndb
 .pv .wbar{position:absolute;z-index:2;left:0;right:0;bottom:0;height:3px;background:#ffffff40;pointer-events:none}
 .pv .wbar i{display:block;height:100%;width:0;background:#f00;animation:wbar var(--wt,5s) linear forwards}
 @keyframes wbar{to{width:100%}}
-.pv .wdone{position:absolute;z-index:2;inset:0;display:grid;place-items:center;background:#0009;color:#fff;font:600 14px var(--pf);pointer-events:none;animation:wdone .3s}
-@keyframes wdone{from{opacity:0}}
-.pdock.mini .pv .wdone{display:none}
+/* 5초가 지나면 '다 본 것'으로 치고 플레이어·제목 줄을 접어서 다음 동영상 목록만 남김 */
+.view.ended .player,.view.ended .wt,.view.ended .chrow,.view.ended .acts{display:none}
+.view.ended .sec2{margin-top:14px;animation:wend .35s}
+@keyframes wend{from{opacity:0;transform:translateY(8px)}}
 .pdock .pm,.pdock .pp,.pdock .px,.pdock .ptap{display:none}
 .pdn{position:absolute;left:6px;top:6px;width:34px;height:34px;border-radius:50%;background:#0006;display:grid;place-items:center}.pdn svg{width:22px;height:22px}
 .pdock.mini{top:auto;bottom:var(--navh,66px);display:flex;align-items:center;height:58px;background:#212121;border-top:1px solid #303030;box-shadow:0 -4px 14px #0006}
@@ -834,10 +835,9 @@ const QS=new URLSearchParams(location.search),REALPLAY=!QS.has('noplay'),WATCH=M
 let watchT=0;
 function watchBar(){const pv=pdock.querySelector('.pv');pv.querySelector('.wbar')?.remove();pv.insertAdjacentHTML('beforeend',`<div class="wbar" style="--wt:${WATCH}s"><i></i></div>`)}
 function endWatch(id){
-  if(pid!==id)return;try{player&&player.destroy()}catch(e){}player=null;
-  pdock.querySelector('.pv').innerHTML=`<div class="fake"><img src="${yt(id)}" alt=""></div><div class="wdone">다 봤어요 · 아래에서 다음 영상을 골라 보세요</div>`;
-  if(pmode!=='full'||busy||stopped)return;
-  const wf=app.querySelector('.wf'),sec=wf?.querySelector('.sec2');if(wf&&sec)wf.scrollTo({top:Math.max(0,sec.offsetTop-wf.offsetTop-8),behavior:'smooth'});
+  if(pid!==id||busy||stopped)return;const was=pmode;stopPlayer();   // 영상을 끄고(광고 중이어도) 다 본 것으로 침
+  const vw=app.querySelector('.view'),wf=vw?.querySelector('.wf'),sec=wf?.querySelector('.sec2');
+  if(was==='full'&&sec){vw.classList.add('ended');sec.textContent='다 봤어요 · 다음 영상을 골라 보세요';wf.scrollTop=0}
   tip(`다음 영상을 골라 보세요 ${pickTip()}`)}
 async function mountPlayer(v){
   stopPlayer();pid=v.id;dock('full');pdock.querySelector('.pm b').textContent=v.t;pdock.querySelector('.pm small').textContent=v.ch;
